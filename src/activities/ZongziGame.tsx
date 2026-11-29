@@ -1,302 +1,221 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
 import { BigButton } from '../components/BigButton';
-import { Guide } from '../components/Guide';
+import { Confetti } from '../components/Confetti';
+import { SceneBackground } from '../components/SceneBackground';
+import { SideGuide } from '../components/SideGuide';
 import { Subtitle } from '../components/Subtitle';
 import { TopBar } from '../components/TopBar';
 import { assets } from '../content/assets';
 import { playLine, playSfx } from '../engine/audio';
-import { navigate } from '../engine/routing';
 import { useIdleHint } from '../engine/useIdleHint';
 import styles from './ZongziGame.module.css';
 
-type Ingredient = 'leaf' | 'rice' | 'filling_yolk' | 'filling_redbean' | 'filling_mungbean';
-type Phase = 'make' | 'steam' | 'done';
+type Filling = 'yolk' | 'redbean' | 'mungbean';
+type Item = 'leaf' | 'rice' | Filling;
+/** One picture per step — the newest step replaces the one before it. */
+type Step = 'empty' | 'leaf' | 'rice' | 'filled' | 'tied' | 'steam' | 'done';
 
-const FILLINGS: Ingredient[] = ['filling_yolk', 'filling_redbean', 'filling_mungbean'];
-
-const RACK_IMG: Record<Ingredient | 'string', string> = {
-  leaf: assets.dragonboat.zongzi.leaf,
-  rice: assets.dragonboat.zongzi.rice,
-  filling_yolk: assets.dragonboat.zongzi.fillingYolk,
-  filling_redbean: assets.dragonboat.zongzi.fillingRedbean,
-  filling_mungbean: assets.dragonboat.zongzi.fillingMungbean,
-  string: assets.dragonboat.zongzi.string,
+const z = assets.dragonboat.zongzi;
+const base = `${import.meta.env.BASE_URL}assets/dragonboat/zongzi/`;
+const COOKED: Record<Filling, string> = {
+  yolk: `${base}zongzi_cooked_yolk.webp`,
+  redbean: `${base}zongzi_cooked_redbean.webp`,
+  mungbean: `${base}zongzi_cooked_mungbean.webp`,
+};
+const TOPPING: Record<Filling, string> = {
+  yolk: z.fillingYolk,
+  redbean: `${base}pile_redbean.webp`,
+  mungbean: `${base}pile_mungbean.webp`,
 };
 
-type Props = {
-  onComplete: () => void;
-};
+const RACK: Array<{ id: Item; img: string; label: string }> = [
+  { id: 'leaf', img: z.leaf, label: '🍃 竹葉' },
+  { id: 'rice', img: z.rice, label: '🍚 糯米' },
+  { id: 'yolk', img: z.fillingYolk, label: '🥚 蛋黃' },
+  { id: 'redbean', img: z.fillingRedbean, label: '🔴 紅豆' },
+  { id: 'mungbean', img: z.fillingMungbean, label: '🟢 綠豆' },
+];
 
+const isFilling = (i: Item): i is Filling => i === 'yolk' || i === 'redbean' || i === 'mungbean';
+
+type Props = { onComplete: () => void };
+
+/**
+ * 包糭子小廚師: leaf → rice → one filling → tie → steam.
+ * 咚咚 stands big on the left and says each step (tap him to hear it again).
+ */
 export function ZongziGame({ onComplete }: Props) {
-  const [phase, setPhase] = useState<Phase>('make');
-  const [bowl, setBowl] = useState<Ingredient[]>([]);
-  const [hintId, setHintId] = useState<Ingredient | 'string' | null>('leaf');
-  const [pose, setPose] = useState<'idle' | 'tilt' | 'cheer'>('idle');
-  const [tieReady, setTieReady] = useState(false);
-  const [tieHintPlayed, setTieHintPlayed] = useState(false);
-  const timersRef = useRef<number[]>([]);
-  useEffect(() => () => timersRef.current.forEach((t) => window.clearTimeout(t)), []);
-  const later = (fn: () => void, ms: number) => {
-    timersRef.current.push(window.setTimeout(fn, ms));
-  };
+  const [step, setStep] = useState<Step>('empty');
+  const [filling, setFilling] = useState<Filling | null>(null);
+  const [pose, setPose] = useState<'talk' | 'tilt' | 'cheer'>('talk');
+  const timers = useRef<number[]>([]);
+  useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
+  const later = (fn: () => void, ms: number) => timers.current.push(window.setTimeout(fn, ms));
 
-  const hasLeaf = bowl.includes('leaf');
-  const hasRice = bowl.includes('rice');
-  const filling = bowl.find((i) => FILLINGS.includes(i));
-  const hasFilling = Boolean(filling);
-
-  const nextExpected = useMemo(() => {
-    if (!hasLeaf) return 'leaf' as const;
-    if (!hasRice) return 'rice' as const;
-    if (!hasFilling) return 'filling' as const;
-    return 'string' as const;
-  }, [hasLeaf, hasRice, hasFilling]);
+  const instruction =
+    step === 'empty'
+      ? 'db_zongzi_intro'
+      : step === 'leaf'
+        ? 'db_zongzi_hint_rice'
+        : step === 'rice'
+          ? 'db_zongzi_hint_filling'
+          : step === 'filled'
+            ? 'db_zongzi_tie'
+            : step === 'done'
+              ? 'db_zongzi_done'
+              : null;
 
   useEffect(() => {
-    void playLine('db_zongzi_intro');
-  }, []);
-
-  useEffect(() => {
-    if (phase !== 'make') return;
-    if (nextExpected === 'leaf') setHintId('leaf');
-    else if (nextExpected === 'rice') setHintId('rice');
-    else if (nextExpected === 'filling') setHintId('filling_yolk');
-    else setHintId('string');
-  }, [nextExpected, phase]);
-
-  useEffect(() => {
-    if (phase === 'make' && hasFilling && !tieReady) {
-      setTieReady(true);
-      if (!tieHintPlayed) {
-        setTieHintPlayed(true);
-        void playLine('db_zongzi_tie');
-      }
-    }
-  }, [hasFilling, phase, tieReady, tieHintPlayed]);
+    if (instruction) void playLine(instruction);
+  }, [instruction]);
 
   useIdleHint({
-    enabled: phase === 'make',
-    onIdle: () => void playLine('db_idle'),
+    enabled: step === 'empty' || step === 'leaf' || step === 'rice' || step === 'filled',
+    onIdle: () => instruction && void playLine(instruction),
   });
 
-  const tryAdd = (item: Ingredient) => {
-    if (phase !== 'make') return;
+  const expected: Item | 'filling' | 'string' | null =
+    step === 'empty' ? 'leaf' : step === 'leaf' ? 'rice' : step === 'rice' ? 'filling' : step === 'filled' ? 'string' : null;
 
-    const isFilling = FILLINGS.includes(item);
-    let ok = false;
-    if (item === 'leaf' && !hasLeaf) ok = true;
-    else if (item === 'rice' && hasLeaf && !hasRice) ok = true;
-    else if (isFilling && hasLeaf && hasRice && !hasFilling) ok = true;
-
+  const add = (item: Item) => {
+    const ok =
+      (item === 'leaf' && step === 'empty') ||
+      (item === 'rice' && step === 'leaf') ||
+      (isFilling(item) && step === 'rice');
     if (!ok) {
-      setPose('tilt');
       playSfx('tap');
-      if (!hasLeaf) void playLine('db_zongzi_hint_leaf');
-      else if (!hasRice) void playLine('db_zongzi_hint_rice');
-      else void playLine('db_zongzi_hint_filling');
-      setHintId(!hasLeaf ? 'leaf' : !hasRice ? 'rice' : 'filling_yolk');
-      later(() => setPose('idle'), 800);
+      setPose('tilt');
+      if (instruction) void playLine(instruction);
+      later(() => setPose('talk'), 900);
       return;
     }
-
     playSfx('snap');
-    setBowl((prev) => [...prev, item]);
-    setPose('idle');
+    if (item === 'leaf') setStep('leaf');
+    else if (item === 'rice') setStep('rice');
+    else {
+      setFilling(item);
+      setStep('filled');
+    }
   };
 
   const tie = () => {
-    if (!tieReady || phase !== 'make') return;
+    if (step !== 'filled') return;
     playSfx('success');
-    setPhase('steam');
+    setStep('tied');
+    later(() => setStep('steam'), 1300);
     later(() => {
-      setPhase('done');
+      setStep('done');
       setPose('cheer');
-      void playLine('db_zongzi_done');
       playSfx('cheer');
-    }, 3200);
+    }, 4600);
   };
 
   const reset = () => {
-    timersRef.current.forEach((t) => window.clearTimeout(t));
-    timersRef.current = [];
-    setPhase('make');
-    setBowl([]);
-    setTieReady(false);
-    setTieHintPlayed(false);
-    setPose('idle');
-    setHintId('leaf');
-    void playLine('db_zongzi_intro');
+    timers.current.forEach((t) => window.clearTimeout(t));
+    timers.current = [];
+    setFilling(null);
+    setPose('talk');
+    setStep('empty');
   };
 
-  const ingredients: Ingredient[] = [
-    'leaf',
-    'rice',
-    'filling_yolk',
-    'filling_redbean',
-    'filling_mungbean',
-  ];
-
-  const fillingSrc =
-    filling === 'filling_yolk'
-      ? assets.dragonboat.zongzi.fillingYolk
-      : filling === 'filling_redbean'
-        ? assets.dragonboat.zongzi.fillingRedbean
-        : filling === 'filling_mungbean'
-          ? assets.dragonboat.zongzi.fillingMungbean
-          : null;
+  const making = step === 'empty' || step === 'leaf' || step === 'rice' || step === 'filled';
 
   return (
     <div className={styles.page}>
+      <SceneBackground src={assets.dragonboat.story.bgVillage} wash={0.45} />
       <TopBar backTo="theme" themeId="dragonboat" />
       <Subtitle />
-      <h1 className={styles.title}>包糭子小廚師</h1>
+      <Confetti active={step === 'done'} />
+      <SideGuide id="dongdong" pose={pose} onClick={() => instruction && void playLine(instruction)} />
 
-      <div className={styles.guide}>
-        <Guide id="dongdong" pose={pose} size={120} showName />
-      </div>
+      <div className={styles.main}>
+        <h1 className={styles.title}>
+          {step === 'steam' ? '蒸緊…♨️' : step === 'done' ? '粽蒸好啦！' : '包糭子小廚師'}
+        </h1>
 
-      <div className={styles.center}>
-        <div className={styles.bowl} aria-label="大碗">
-          <img
-            className={styles.bowlImg}
-            src={assets.dragonboat.zongzi.bowl}
-            alt=""
-            decoding="async"
-            draggable={false}
-          />
-          <div className={styles.stack}>
-            {/* leaf → step_rice → filling → zongzi_done → steamer → zongzi_cooked */}
-            {hasLeaf && phase === 'make' && (
-              <img
-                className={styles.layer}
-                src={assets.dragonboat.zongzi.leaf}
-                alt=""
-                decoding="async"
-                draggable={false}
-              />
-            )}
-            {hasRice && phase === 'make' && (
-              <img
-                className={`${styles.layer} ${styles.layerRice}`}
-                src={assets.dragonboat.zongzi.stepRice}
-                alt=""
-                decoding="async"
-                draggable={false}
-              />
-            )}
-            {fillingSrc && phase === 'make' && (
-              <img
-                className={`${styles.layer} ${styles.layerFilling}`}
-                src={fillingSrc}
-                alt=""
-                decoding="async"
-                draggable={false}
-              />
-            )}
-            {(phase === 'steam' || phase === 'done') && (
-              <img
-                className={`${styles.layer} ${styles.layerDone}`}
-                src={assets.dragonboat.zongzi.zongziDone}
-                alt=""
-                decoding="async"
-                draggable={false}
-              />
-            )}
-            {phase === 'steam' && (
-              <>
-                <img
-                  className={styles.steamer}
-                  src={assets.dragonboat.zongzi.steamer}
-                  alt=""
-                  decoding="async"
-                  draggable={false}
-                />
-                <div className={styles.smoke} aria-hidden>
-                  <span />
-                  <span />
-                  <span />
-                </div>
-              </>
-            )}
-            {phase === 'done' && (
-              <img
-                className={`${styles.layer} ${styles.layerCooked}`}
-                src={assets.dragonboat.zongzi.zongziCooked}
-                alt=""
-                decoding="async"
-                draggable={false}
-              />
-            )}
+        <div className={styles.work}>
+          <div className={styles.station}>
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={step}
+                className={styles.stationInner}
+                initial={{ scale: 0.8, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.9, opacity: 0 }}
+                transition={{ duration: 0.3 }}
+              >
+                {making && <img className={styles.bowl} src={z.bowl} alt="" draggable={false} />}
+                {step === 'leaf' && <img className={styles.onBowl} src={z.leaf} alt="" draggable={false} />}
+                {(step === 'rice' || step === 'filled') && (
+                  <img className={styles.onBowl} src={z.stepRice} alt="" draggable={false} />
+                )}
+                {step === 'filled' && filling && (
+                  <img
+                    className={[styles.topping, filling === 'yolk' ? styles.toppingYolk : ''].join(' ')}
+                    src={TOPPING[filling]}
+                    alt=""
+                    draggable={false}
+                  />
+                )}
+                {step === 'tied' && <img className={styles.big} src={z.zongziDone} alt="" draggable={false} />}
+                {step === 'steam' && (
+                  <div className={styles.steamWrap}>
+                    <img className={styles.big} src={z.steamer} alt="" draggable={false} />
+                    <div className={styles.smoke} aria-hidden>
+                      <span />
+                      <span />
+                      <span />
+                    </div>
+                  </div>
+                )}
+                {step === 'done' && filling && (
+                  <img className={styles.big} src={COOKED[filling]} alt="" draggable={false} />
+                )}
+              </motion.div>
+            </AnimatePresence>
           </div>
+
+          {making && (
+            <div className={styles.rack}>
+              {RACK.map((r) => {
+                const glow = expected === r.id || (expected === 'filling' && isFilling(r.id));
+                return (
+                  <motion.button
+                    key={r.id}
+                    type="button"
+                    className={[styles.item, glow ? styles.glow : ''].join(' ')}
+                    onClick={() => add(r.id)}
+                    whileTap={{ scale: 0.94 }}
+                  >
+                    <img src={r.img} alt="" draggable={false} />
+                    <span>{r.label}</span>
+                  </motion.button>
+                );
+              })}
+              <motion.button
+                type="button"
+                className={[styles.item, expected === 'string' ? styles.glow : '', step !== 'filled' ? styles.dim : ''].join(' ')}
+                onClick={tie}
+                whileTap={{ scale: 0.94 }}
+              >
+                <img src={z.string} alt="" draggable={false} />
+                <span>🧵 綁繩</span>
+              </motion.button>
+            </div>
+          )}
         </div>
 
-        {phase === 'steam' && <p className={styles.steamLabel}>蒸緊…</p>}
-
-        {phase === 'make' && (
-          <button
-            type="button"
-            className={[styles.stringBtn, tieReady ? styles.stringReady : ''].join(' ')}
-            onClick={tie}
-            disabled={!tieReady}
-          >
-            <img
-              src={RACK_IMG.string}
-              alt=""
-              width={36}
-              height={36}
-              decoding="async"
-              draggable={false}
-            />
-            綁繩
-          </button>
-        )}
-      </div>
-
-      <div className={styles.rack}>
-        {ingredients.map((item) => (
-          <button
-            key={item}
-            type="button"
-            className={[
-              styles.item,
-              hintId === item ||
-              (hintId === 'filling_yolk' && FILLINGS.includes(item) && !hasFilling)
-                ? styles.hintGlow
-                : '',
-            ]
-              .filter(Boolean)
-              .join(' ')}
-            disabled={phase !== 'make'}
-            onClick={() => tryAdd(item)}
-          >
-            <img
-              src={RACK_IMG[item]}
-              alt=""
-              width={70}
-              height={70}
-              decoding="async"
-              draggable={false}
-            />
-          </button>
-        ))}
-      </div>
-
-      <div className={styles.actions}>
-        {phase === 'done' ? (
-          <>
-            <BigButton onClick={onComplete}>完成 ✔</BigButton>
-            <BigButton variant="secondary" onClick={reset}>
-              再包一隻
-            </BigButton>
-          </>
-        ) : (
-          <BigButton
-            variant="ghost"
-            onClick={() => navigate({ name: 'theme', themeId: 'dragonboat' })}
-          >
-            離開
-          </BigButton>
-        )}
+        <div className={styles.actions}>
+          {step === 'done' && (
+            <>
+              <BigButton onClick={onComplete}>完成 ✔</BigButton>
+              <BigButton variant="secondary" onClick={reset}>
+                再包一隻
+              </BigButton>
+            </>
+          )}
+        </div>
       </div>
     </div>
   );

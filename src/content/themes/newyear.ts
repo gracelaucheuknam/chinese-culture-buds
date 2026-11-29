@@ -3,15 +3,15 @@ import { assets } from '../assets';
 import type { Theme } from './types';
 
 const p = assets.newyear.props;
-const opt = (id: string, yue: string, pu: string, img: string) => ({ id, label: { yue, pu }, img });
+const opt = (id: string, yue: string, pu: string, img: string, emoji?: string) => ({ id, label: { yue, pu }, img, emoji });
 
 const faiChun = opt('faichun', '揮春', '挥春', p.faiChun);
-const lantern = opt('lantern', '紅燈籠', '红灯笼', p.lanternRed);
-const redPacket = opt('packet', '利是', '红包', p.redPacket);
+const lantern = opt('lantern', '紅燈籠', '红灯笼', p.lanternRed, '🏮');
+const redPacket = opt('packet', '利是', '红包', p.redPacket, '🧧');
 const nianGou = opt('niangou', '年糕', '年糕', p.nianGou);
-const mooncake = opt('mooncake', '月餅', '月饼', p.mooncake);
+const mooncake = opt('mooncake', '月餅', '月饼', p.mooncake, '🥮');
 const zongzi = opt('zongzi', '糭', '粽子', p.zongzi);
-const tangerine = opt('tangerine', '年桔', '年桔', p.tangerine);
+const tangerine = opt('tangerine', '年桔', '年桔', p.tangerine, '🍊');
 
 const findConfig: ChoiceConfig = {
   themeId: 'newyear',
@@ -42,7 +42,12 @@ export const newyear: Theme = {
       type: 'film',
       title: { yue: '彩彩賀新年', pu: '彩彩贺新年' },
     },
-    { id: 'ny_story', type: 'story', title: { yue: '年獸嚟咗', pu: '年兽来了' } },
+    {
+      id: 'ny_decor',
+      type: 'decor',
+      title: { yue: '貼揮春', pu: '贴春联' },
+      icon: assets.newyear.props.faiChun,
+    },
     {
       id: 'ny_find',
       type: 'choice',
@@ -53,7 +58,7 @@ export const newyear: Theme = {
     {
       id: 'ny_puzzle',
       type: 'scenepuzzle',
-      title: { yue: '新年場景拼圖', pu: '新年场景拼图' },
+      title: { yue: '拼一拼', pu: '拼一拼' },
       config: { themeId: 'newyear', guide: 'caicai' },
     },
   ],

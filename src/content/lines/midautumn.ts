@@ -51,8 +51,8 @@ export const midautumnLines: Line[] = [
   },
   {
     id: 'ma_lantern_intro',
-    yue: '撳貼紙，裝飾燈籠！',
-    pu: '点贴纸，装饰灯笼！',
+    yue: '將裝飾拖落燈籠度，放喺邊度都得！',
+    pu: '把装饰拖到灯笼上，放哪里都可以！',
   },
   {
     id: 'ma_lantern_shape',
@@ -61,8 +61,8 @@ export const midautumnLines: Line[] = [
   },
   {
     id: 'ma_lantern_light',
-    yue: '撳星星，點亮燈籠！',
-    pu: '点星星，点亮灯笼！',
+    yue: '好靚呀！撳燈泡，點亮燈籠！',
+    pu: '好漂亮！点灯泡，点亮灯笼！',
   },
   {
     id: 'ma_lantern_done',

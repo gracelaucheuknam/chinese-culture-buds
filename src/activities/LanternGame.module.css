@@ -2,93 +2,91 @@
   position: relative;
   width: 100%;
   height: 100%;
-  padding: 80px 16px 16px;
+  overflow: hidden;
+  isolation: isolate;
+  user-select: none;
+}
+
+/* everything except the big guide lives to its right, above the subtitle panel */
+.main {
+  position: absolute;
+  top: 100px;
+  bottom: 150px;
+  left: var(--side-guide-w);
+  right: 16px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  overflow: hidden;
-  text-align: center;
-  transition: background 0.6s ease;
-  box-sizing: border-box;
-  padding-bottom: calc(20px + var(--subtitle-clearance, 0px));
-}
-
-.day {
-  background: linear-gradient(160deg, #fff6e8, #ffe0b2);
-}
-
-.night {
-  background: linear-gradient(160deg, #1a237e, #283593 55%, #3949ab);
+  z-index: 3;
 }
 
 .title {
   margin: 0;
-  flex-shrink: 0;
-  font-size: clamp(28px, 3.5vw, 32px);
+  font-size: var(--subtitle-size);
+  font-weight: 800;
   color: var(--color-primary-deep);
-  font-weight: 700;
+  text-shadow: 0 2px 0 #fff, 0 0 10px #fff, 0 0 18px #fff;
 }
 
 .night .title {
   color: #fff8e1;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
 }
 
+/* ---- shape choice ---- */
+
 .shapes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  justify-content: center;
-  width: min(96vw, 720px);
   flex: 1;
-  align-content: center;
+  display: flex;
+  gap: clamp(16px, 3vw, 36px);
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
 }
 
 .shapeCard {
-  min-width: 132px;
-  min-height: 148px;
-  border-radius: 22px;
-  background-color: rgba(255, 255, 255, 0.92);
-  background-image: var(--asset-ui-card);
-  background-size: cover;
-  background-position: center;
-  border: 3px solid transparent;
-  box-shadow: 0 5px 0 rgba(58, 42, 26, 0.12);
-  padding: 10px;
+  width: clamp(170px, 18vw, 230px);
+  padding: 14px 10px 12px;
+  border-radius: 26px;
+  border: 4px solid #fff;
+  background: rgba(255, 252, 245, 0.95);
+  box-shadow: 0 8px 0 rgba(58, 42, 26, 0.14);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  font-weight: 700;
+  gap: 8px;
   font-size: var(--subtitle-size);
+  font-weight: 800;
+  color: var(--color-text);
+  cursor: pointer;
 }
 
 .shapeCard img {
-  width: 96px;
-  height: 104px;
+  width: 100%;
+  height: clamp(150px, 24vh, 210px);
   object-fit: contain;
   pointer-events: none;
 }
 
-.shapeCard:active {
-  transform: scale(0.97);
-}
+/* ---- decorating ---- */
 
-.stage {
-  position: relative;
-  width: min(42vh, 260px);
-  height: min(46vh, 280px);
-  display: grid;
-  place-items: center;
-  flex-shrink: 1;
-  min-height: 160px;
+.workArea {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(16px, 3vw, 40px);
 }
 
 .lanternWrap {
   position: relative;
-  width: 100%;
-  height: 100%;
+  height: min(100%, 460px);
+  aspect-ratio: 0.85;
   transform-origin: top center;
+  touch-action: none;
 }
 
 .lantern {
@@ -98,8 +96,18 @@
   pointer-events: none;
 }
 
-.lit .lanternWrap {
-  filter: drop-shadow(0 0 18px #ffecb3) drop-shadow(0 0 36px #ffb300);
+.placed {
+  position: absolute;
+  width: 28%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  cursor: grab;
+  touch-action: none;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.2));
+}
+
+.lit {
+  filter: drop-shadow(0 0 18px #ffecb3) drop-shadow(0 0 40px #ffb300);
   animation: sway 2.2s ease-in-out infinite;
 }
 
@@ -113,146 +121,58 @@
   }
 }
 
-.moon {
-  position: absolute;
-  top: 4%;
-  right: 4%;
-  opacity: 0;
-  transition: opacity 0.5s ease;
-  pointer-events: none;
-  z-index: 2;
-}
-
-.night .moon {
-  opacity: 1;
-}
-
-.slots {
-  position: absolute;
-  inset: 18% 16% 22%;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  grid-template-rows: repeat(2, 1fr);
-  gap: 4px;
-  pointer-events: none;
-}
-
-.slot {
-  border-radius: 10px;
-  border: 2px dashed rgba(255, 255, 255, 0.4);
-  display: grid;
-  place-items: center;
-}
-
-.slot img {
-  width: 70%;
-  height: 70%;
-  object-fit: contain;
-}
-
 .palette {
-  display: flex;
-  flex-wrap: nowrap;
-  gap: 8px;
-  justify-content: center;
-  align-items: center;
-  width: min(96vw, 640px);
-  flex-shrink: 0;
-  overflow-x: auto;
-  overflow-y: hidden;
-  padding: 4px 2px 8px;
-  -webkit-overflow-scrolling: touch;
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 12px;
+  padding: 14px;
+  border-radius: 26px;
+  background: rgba(255, 252, 245, 0.9);
+  box-shadow: 0 8px 0 rgba(58, 42, 26, 0.12);
 }
 
 .stickerBtn {
-  flex: 0 0 auto;
-  width: 72px;
-  height: 72px;
-  border-radius: 16px;
+  width: clamp(104px, 9.5vw, 128px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px;
+  border-radius: 18px;
   background: #fff;
-  box-shadow: 0 4px 0 rgba(58, 42, 26, 0.1);
-  display: grid;
-  place-items: center;
-  padding: 4px;
-  border: none;
+  border: 3px solid #f3dcb4;
+  cursor: grab;
+  touch-action: none;
+  font-size: var(--subtitle-size);
+  font-weight: 800;
+  color: var(--color-text);
 }
 
 .stickerBtn img {
-  width: 58px;
-  height: 58px;
+  width: 100%;
+  aspect-ratio: 1;
   object-fit: contain;
   pointer-events: none;
 }
 
-.stickerBtn:disabled {
-  opacity: 0.35;
+.stickerBtn span {
+  pointer-events: none;
+}
+
+.dragGhost {
+  position: fixed;
+  width: 110px;
+  height: 110px;
+  object-fit: contain;
+  transform: translate(-50%, -50%) scale(1.1);
+  pointer-events: none;
+  z-index: 50;
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.3));
 }
 
 .actions {
+  min-height: 88px;
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+  align-items: center;
   justify-content: center;
-  flex-shrink: 0;
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-}
-
-.bulb {
-  width: 88px;
-  height: 88px;
-  border-radius: 50%;
-  border: none;
-  background: #fff59d;
-  box-shadow:
-    0 0 0 6px #ffe082,
-    0 8px 0 rgba(0, 0, 0, 0.08);
-  display: grid;
-  place-items: center;
-}
-
-/* iPad landscape ~768–820px tall: keep all 6 stickers in one visible row */
-@media (max-height: 820px) {
-  .page {
-    padding: 68px 12px 10px;
-    gap: 6px;
-  }
-
-  .title {
-    font-size: var(--subtitle-size);
-  }
-
-  .stage {
-    width: min(34vh, 210px);
-    height: min(38vh, 230px);
-  }
-
-  .stickerBtn {
-    width: 60px;
-    height: 60px;
-  }
-
-  .stickerBtn img {
-    width: 48px;
-    height: 48px;
-  }
-
-  .bulb {
-    width: 72px;
-    height: 72px;
-  }
-
-  .shapeCard {
-    min-width: 118px;
-    min-height: 132px;
-  }
-
-  .shapeCard img {
-    width: 80px;
-    height: 88px;
-  }
-}
-
-/* keep bottom buttons above the subtitle panel (must stay last) */
-.page {
-  padding-bottom: calc(16px + var(--subtitle-clearance, 0px));
 }

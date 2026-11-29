@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { BigButton } from '../components/BigButton';
 import { Confetti } from '../components/Confetti';
-import { Guide } from '../components/Guide';
+import { SideGuide } from '../components/SideGuide';
 import { Subtitle } from '../components/Subtitle';
 import { TopBar } from '../components/TopBar';
 import type { FestivalGuideId } from '../content/assets';
@@ -81,8 +81,8 @@ export function ScenePuzzleGame({ activityId, config, onComplete }: Props) {
     <div className={styles.page}>
       <TopBar backTo="theme" themeId={config.themeId} />
       <Subtitle />
+      <SideGuide id={config.guide} pose="talk" onClick={() => void playLine('scene_pick')} />
       <div className={styles.pickHeader}>
-        <Guide id={config.guide} pose="talk" size={84} />
         <h1 className={styles.title}>場景拼圖（{doneCount}/{list.length}）</h1>
       </div>
       <div className={styles.pickGrid}>
@@ -154,7 +154,8 @@ function PuzzleRound({ themeId, guide, scene, level, onReset, onBack, onFinished
 
   /* Geometry: frame in the middle, pieces waiting in a tray on each side. */
   const geo = useMemo(() => {
-    const availW = Math.min(window.innerWidth - 24, 1400);
+    const sideW = Math.min(window.innerWidth * 0.26, 340);
+    const availW = Math.min(window.innerWidth - sideW - 24, 1400);
     const availH = Math.max(300, window.innerHeight - TOP - BOTTOM);
     const F = Math.floor(Math.min((availW - 2 * GAP) / (1 + 2 / cols), (availH * 16) / 9));
     const FH = Math.round((F * 9) / 16);
@@ -262,8 +263,12 @@ function PuzzleRound({ themeId, guide, scene, level, onReset, onBack, onFinished
       <TopBar backTo="theme" themeId={themeId} />
       <Subtitle />
       <Confetti active={phase === 'found'} />
+      <SideGuide
+        id={guide}
+        pose={phase === 'found' ? 'cheer' : 'talk'}
+        onClick={() => void playLine(phase === 'puzzle' ? 'scene_puzzle_intro' : phase === 'find' ? scene.findLine : scene.factLine)}
+      />
       <div className={styles.playHeader}>
-        <Guide id={guide} pose={phase === 'found' ? 'cheer' : 'talk'} size={72} />
         <h1 className={styles.title}>
           {showWhole ? '搵一搵' : `${scene.label.yue}（${level.label}）`}
         </h1>

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArtOrLabel } from '../components/ArtOrLabel';
 import { BigButton } from '../components/BigButton';
 import { Confetti } from '../components/Confetti';
-import { Guide } from '../components/Guide';
+import { SideGuide } from '../components/SideGuide';
 import { Subtitle } from '../components/Subtitle';
 import { TopBar } from '../components/TopBar';
 import { playLine, playSfx, speakText } from '../engine/audio';
@@ -17,6 +17,8 @@ export type ChoiceOption = {
   /** Spoken (and shown on the placeholder card) when tapped. */
   label: { yue: string; pu: string };
   img: string;
+  /** Optional emoji shown before the caption under the picture. */
+  emoji?: string;
 };
 
 export type ChoiceRound = {
@@ -97,8 +99,12 @@ export function ChoiceGame({ config, onComplete }: Props) {
       <Subtitle />
       <Confetti active={finished} />
 
+      <SideGuide
+        id={config.guide}
+        pose={finished || found ? 'cheer' : 'talk'}
+        onClick={() => current && !finished && void playLine(current.promptLine)}
+      />
       <div className={styles.header}>
-        <Guide id={config.guide} pose={finished || found ? 'cheer' : 'talk'} size={96} />
         <div>
           <h1 className={styles.title}>{config.title[lang]}</h1>
           <div className={styles.dots} aria-label={`第 ${round + 1} 題`}>
@@ -139,7 +145,13 @@ export function ChoiceGame({ config, onComplete }: Props) {
               }
               transition={{ duration: 0.45 }}
             >
-              <ArtOrLabel src={opt.img} label={opt.label[lang]} className={styles.optionImg} />
+              <span className={styles.optionPic}>
+                <ArtOrLabel src={opt.img} label={opt.label[lang]} className={styles.optionImg} />
+              </span>
+              <span className={styles.caption}>
+                {opt.emoji ? `${opt.emoji} ` : ''}
+                {opt.label[lang]}
+              </span>
             </motion.button>
           ))}
         </div>

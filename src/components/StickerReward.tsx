@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { assets } from '../content/assets';
+import { stickerSrc } from '../content/assets';
 import { navigate } from '../engine/routing';
 import { BigButton } from './BigButton';
 import { Confetti } from './Confetti';
@@ -11,7 +11,7 @@ type Props = {
   title: string;
 };
 
-export function StickerReward({ open, title }: Props) {
+export function StickerReward({ open, themeId, title }: Props) {
   if (!open) return null;
 
   return (
@@ -19,7 +19,7 @@ export function StickerReward({ open, title }: Props) {
       <Confetti active />
       <motion.img
         className={styles.sticker}
-        src={assets.ui.medal}
+        src={stickerSrc(themeId)}
         alt=""
         decoding="async"
         draggable={false}

@@ -303,3 +303,8 @@ export const activityIconSrc: Record<string, string> = {
   zongzi: assets.dragonboat.zongzi.zongziDone,
   race: assets.dragonboat.props.boat,
 };
+
+/** Each festival's own sticker (guide + festival item), shown in the sticker book and on the map. */
+export function stickerSrc(themeId: string): string {
+  return `${import.meta.env.BASE_URL}assets/stickers/${themeId}.webp`;
+}

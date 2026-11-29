@@ -13,6 +13,7 @@ type Props = {
 
 /** Reserved height so page actions stay above the panel. */
 const SUBTITLE_RESERVE_PX = 132;
+let reserveCount = 0;
 
 export function Subtitle({ text, offsetBottom = 16 }: Props) {
   const { state } = useProgress();
@@ -26,15 +27,18 @@ export function Subtitle({ text, offsetBottom = 16 }: Props) {
 
   useEffect(() => {
     const root = document.documentElement;
-    // Always reserve space while subtitles are enabled so buttons never sit under the panel
-    root.style.setProperty(
-      '--subtitle-clearance',
-      enabled ? `${SUBTITLE_RESERVE_PX}px` : '0px',
-    );
-    root.classList.toggle('has-subtitle', enabled);
+    // Always reserve space while subtitles are enabled so buttons never sit under the panel.
+    // Count mounted panels: during a screen change the old screen unmounts after the new one
+    // mounts, and must not clear the space the new screen still needs.
+    if (enabled) reserveCount += 1;
+    const apply = () => {
+      root.style.setProperty('--subtitle-clearance', reserveCount > 0 ? `${SUBTITLE_RESERVE_PX}px` : '0px');
+      root.classList.toggle('has-subtitle', reserveCount > 0);
+    };
+    apply();
     return () => {
-      root.style.setProperty('--subtitle-clearance', '0px');
-      root.classList.remove('has-subtitle');
+      if (enabled) reserveCount = Math.max(0, reserveCount - 1);
+      apply();
     };
   }, [enabled]);
 

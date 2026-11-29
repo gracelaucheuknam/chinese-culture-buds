@@ -3,7 +3,7 @@ import type { LocalizedText, OutfitId } from '../types';
 
 export type ThemeStatus = 'ready' | 'coming_soon';
 
-export type ActivityType = 'story' | 'lantern' | 'puzzle' | 'zongzi' | 'race' | 'choice' | 'film' | 'scenepuzzle';
+export type ActivityType = 'story' | 'lantern' | 'puzzle' | 'zongzi' | 'race' | 'choice' | 'film' | 'scenepuzzle' | 'decor';
 
 export type ActivityConfig = {
   id: string;

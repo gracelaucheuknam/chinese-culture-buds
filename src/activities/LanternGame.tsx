@@ -1,7 +1,9 @@
-import { motion } from 'framer-motion';
-import { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
 import { BigButton } from '../components/BigButton';
-import { Guide } from '../components/Guide';
+import { Confetti } from '../components/Confetti';
+import { SceneBackground } from '../components/SceneBackground';
+import { SideGuide } from '../components/SideGuide';
 import { Subtitle } from '../components/Subtitle';
 import { TopBar } from '../components/TopBar';
 import { assets } from '../content/assets';
@@ -24,200 +26,218 @@ const LANTERN_STICKER = {
   osmanthus: assets.midautumn.lantern.stickerOsmanthus,
 } as const;
 
-type ShapeId = 'round' | 'rabbit' | 'star';
-type StickerId = 'rabbit' | 'mooncake' | 'pomelo' | 'star' | 'moon' | 'osmanthus';
-type Step = 'shape' | 'decorate' | 'lit' | 'done';
+type ShapeId = keyof typeof LANTERN_SHAPE;
+type StickerId = keyof typeof LANTERN_STICKER;
+type Step = 'shape' | 'decorate' | 'lit';
 
 const SHAPES: Array<{ id: ShapeId; label: string }> = [
-  { id: 'round', label: '圓形' },
-  { id: 'rabbit', label: '白兔' },
-  { id: 'star', label: '星星' },
+  { id: 'round', label: '⭕ 圓形' },
+  { id: 'rabbit', label: '🐰 白兔' },
+  { id: 'star', label: '⭐ 星星' },
 ];
 
-const STICKERS: StickerId[] = ['rabbit', 'mooncake', 'pomelo', 'star', 'moon', 'osmanthus'];
-const SLOT_COUNT = 6;
+const STICKERS: Array<{ id: StickerId; label: string }> = [
+  { id: 'rabbit', label: '玉兔' },
+  { id: 'mooncake', label: '月餅' },
+  { id: 'pomelo', label: '柚子' },
+  { id: 'star', label: '星星' },
+  { id: 'moon', label: '月亮' },
+  { id: 'osmanthus', label: '桂花' },
+];
+
 const MIN_STICKERS = 3;
+const MAX_STICKERS = 12;
 
-type Props = {
-  onComplete: () => void;
-};
+type Placed = { key: number; id: StickerId; x: number; y: number };
+type Drag = { id: StickerId; key: number | null; px: number; py: number };
 
+type Props = { onComplete: () => void };
+
+/**
+ * 我的閃亮燈籠: pick a lantern, drag decorations anywhere onto it, then light it up.
+ * 胖胖 stands big on the left and reads each instruction (tap him to hear it again).
+ */
 export function LanternGame({ onComplete }: Props) {
   const [step, setStep] = useState<Step>('shape');
   const [shape, setShape] = useState<ShapeId | null>(null);
-  const [placed, setPlaced] = useState<Array<StickerId | null>>(Array(SLOT_COUNT).fill(null));
+  const [placed, setPlaced] = useState<Placed[]>([]);
+  const [drag, setDrag] = useState<Drag | null>(null);
   const [lightHintPlayed, setLightHintPlayed] = useState(false);
+  const lanternRef = useRef<HTMLDivElement>(null);
+  const nextKey = useRef(1);
 
-  const placedCount = placed.filter(Boolean).length;
-  const isLit = step === 'lit' || step === 'done';
-
-  useEffect(() => {
-    if (step === 'shape') void playLine('ma_lantern_shape');
-    if (step === 'decorate') void playLine('ma_lantern_intro');
-  }, [step]);
+  const instruction =
+    step === 'shape' ? 'ma_lantern_shape' : step === 'decorate' ? 'ma_lantern_intro' : 'ma_lantern_done';
 
   useEffect(() => {
-    if (step === 'decorate' && placedCount >= MIN_STICKERS && !lightHintPlayed) {
+    void playLine(instruction);
+  }, [instruction]);
+
+  useEffect(() => {
+    if (step === 'decorate' && placed.length >= MIN_STICKERS && !lightHintPlayed) {
       setLightHintPlayed(true);
       void playLine('ma_lantern_light');
     }
-  }, [placedCount, step, lightHintPlayed]);
+  }, [placed.length, step, lightHintPlayed]);
 
   useIdleHint({
-    enabled: step === 'shape' || step === 'decorate',
-    onIdle: () => {
-      void playLine(step === 'shape' ? 'ma_lantern_shape' : 'ma_idle');
-    },
+    enabled: step !== 'lit' && !drag,
+    onIdle: () => void playLine(instruction),
   });
 
-  const placeSticker = (id: StickerId) => {
-    const nextIndex = placed.findIndex((s) => s === null);
-    if (nextIndex < 0) return;
-    playSfx('snap');
-    setPlaced((prev) => {
-      const next = [...prev];
-      next[nextIndex] = id;
-      return next;
-    });
+  /* ---- dragging (from the palette, or moving a placed decoration) ---- */
+
+  const startDrag = (e: RPointerEvent<HTMLElement>, id: StickerId, key: number | null) => {
+    if (step !== 'decorate') return;
+    if (key === null && placed.length >= MAX_STICKERS) return;
+    e.preventDefault();
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    playSfx('tap');
+    setDrag({ id, key, px: e.clientX, py: e.clientY });
+  };
+
+  const moveDrag = (e: RPointerEvent<HTMLElement>) => {
+    if (!drag) return;
+    setDrag({ ...drag, px: e.clientX, py: e.clientY });
+  };
+
+  const endDrag = (e: RPointerEvent<HTMLElement>) => {
+    if (!drag) return;
+    const box = lanternRef.current?.getBoundingClientRect();
+    const x = box ? ((e.clientX - box.left) / box.width) * 100 : -1;
+    const y = box ? ((e.clientY - box.top) / box.height) * 100 : -1;
+    // generous "on the lantern" area for small hands
+    const onLantern = x > 6 && x < 94 && y > 10 && y < 92;
+    if (onLantern) {
+      playSfx('snap');
+      if (drag.key === null) {
+        setPlaced((p) => [...p, { key: nextKey.current++, id: drag.id, x, y }]);
+      } else {
+        setPlaced((p) => p.map((s) => (s.key === drag.key ? { ...s, x, y } : s)));
+      }
+    } else if (drag.key !== null) {
+      // dragged off the lantern: take it away
+      setPlaced((p) => p.filter((s) => s.key !== drag.key));
+    }
+    setDrag(null);
   };
 
   const lightUp = () => {
     playSfx('cheer');
-    void playLine('ma_lantern_done');
     setStep('lit');
   };
 
+  const isLit = step === 'lit';
+
   return (
-    <div className={[styles.page, isLit ? styles.night : styles.day].join(' ')}>
+    <div className={[styles.page, isLit ? styles.night : ''].join(' ')}>
+      <SceneBackground src={isLit ? assets.midautumn.story.bgMoon : assets.midautumn.story.bgCourtyard} wash={isLit ? 0.15 : 0.35} />
       <TopBar backTo="theme" themeId="midautumn" />
       <Subtitle />
-      <Guide id="puff" pose={isLit ? 'cheer' : 'idle'} size={88} />
+      <Confetti active={isLit} />
+      <SideGuide id="puff" pose={isLit ? 'cheer' : drag ? 'idle' : 'talk'} onClick={() => void playLine(instruction)} />
 
-      {step === 'shape' && (
-        <>
-          <h1 className={styles.title}>揀一個燈籠</h1>
+      <div className={styles.main}>
+        <h1 className={styles.title}>
+          {step === 'shape' ? '揀一個燈籠' : step === 'decorate' ? '將裝飾拖落燈籠度' : '好光好靚呀！'}
+        </h1>
+
+        {step === 'shape' && (
           <div className={styles.shapes}>
             {SHAPES.map((s) => (
-              <button
+              <motion.button
                 key={s.id}
                 type="button"
                 className={styles.shapeCard}
+                whileTap={{ scale: 0.95 }}
                 onClick={() => {
                   playSfx('tap');
                   setShape(s.id);
                   setStep('decorate');
                 }}
               >
-                <img
-                  src={LANTERN_SHAPE[s.id]}
-                  alt=""
-                  width={100}
-                  height={110}
-                  decoding="async"
-                  draggable={false}
-                />
-                {s.label}
-              </button>
+                <img src={LANTERN_SHAPE[s.id]} alt="" draggable={false} decoding="async" />
+                <span>{s.label}</span>
+              </motion.button>
             ))}
           </div>
-        </>
-      )}
+        )}
 
-      {(step === 'decorate' || isLit) && shape && (
-        <>
-          <h1 className={styles.title}>{step === 'decorate' ? '裝飾你嘅燈籠' : '好靚呀！'}</h1>
-          <div className={`${styles.stage} ${isLit ? styles.lit : ''}`}>
-            <div className={styles.moon} aria-hidden>
-              <img
-                src={assets.midautumn.props.starOn}
-                alt=""
-                width={56}
-                height={56}
-                decoding="async"
-                draggable={false}
-              />
+        {step !== 'shape' && shape && (
+          <div className={styles.workArea}>
+            <div ref={lanternRef} className={[styles.lanternWrap, isLit ? styles.lit : ''].join(' ')}>
+              <img className={styles.lantern} src={LANTERN_SHAPE[shape]} alt="" draggable={false} />
+              {placed.map((s) => (
+                <motion.img
+                  key={s.key}
+                  src={LANTERN_STICKER[s.id]}
+                  alt=""
+                  draggable={false}
+                  className={styles.placed}
+                  style={{
+                    left: `${s.x}%`,
+                    top: `${s.y}%`,
+                    x: '-50%',
+                    y: '-50%',
+                    opacity: drag?.key === s.key ? 0.25 : 1,
+                  }}
+                  initial={{ scale: 0.4 }}
+                  animate={{ scale: 1 }}
+                  transition={{ type: 'spring', stiffness: 320, damping: 16 }}
+                  onPointerDown={(e) => startDrag(e, s.id, s.key)}
+                  onPointerMove={moveDrag}
+                  onPointerUp={endDrag}
+                  onPointerCancel={endDrag}
+                />
+              ))}
             </div>
-            <motion.div className={styles.lanternWrap} layoutId="lantern">
-              <img
-                className={styles.lantern}
-                src={LANTERN_SHAPE[shape]}
-                alt=""
-                decoding="async"
-                draggable={false}
-              />
-              <div className={styles.slots}>
-                {placed.map((sticker, i) => (
-                  <div key={i} className={styles.slot}>
-                    {sticker && (
-                      <motion.img
-                        src={LANTERN_STICKER[sticker]}
-                        alt=""
-                        decoding="async"
-                        draggable={false}
-                        initial={{ scale: 0.4, opacity: 0 }}
-                        animate={{ scale: 1, opacity: 1 }}
-                        transition={{ type: 'spring', stiffness: 320, damping: 16 }}
-                      />
-                    )}
+
+            {step === 'decorate' && (
+              <div className={styles.palette} aria-label="裝飾">
+                {STICKERS.map((s) => (
+                  <div
+                    key={s.id}
+                    className={styles.stickerBtn}
+                    onPointerDown={(e) => startDrag(e, s.id, null)}
+                    onPointerMove={moveDrag}
+                    onPointerUp={endDrag}
+                    onPointerCancel={endDrag}
+                    role="button"
+                    aria-label={s.label}
+                  >
+                    <img src={LANTERN_STICKER[s.id]} alt="" draggable={false} />
+                    <span>{s.label}</span>
                   </div>
                 ))}
               </div>
-            </motion.div>
-          </div>
-        </>
-      )}
-
-      {step === 'decorate' && (
-        <>
-          <div className={styles.palette} role="listbox" aria-label="貼紙">
-            {STICKERS.map((id) => (
-              <button
-                key={id}
-                type="button"
-                className={styles.stickerBtn}
-                disabled={placedCount >= SLOT_COUNT}
-                onClick={() => placeSticker(id)}
-                aria-label={id}
-              >
-                <img
-                  src={LANTERN_STICKER[id]}
-                  alt=""
-                  width={70}
-                  height={70}
-                  decoding="async"
-                  draggable={false}
-                />
-              </button>
-            ))}
-          </div>
-          <div className={styles.actions}>
-            {placedCount >= MIN_STICKERS && (
-              <button type="button" className={styles.bulb} onClick={lightUp} aria-label="點亮燈籠">
-                <img
-                  src={assets.ui.iconStar}
-                  alt=""
-                  width={48}
-                  height={48}
-                  decoding="async"
-                  draggable={false}
-                />
-              </button>
             )}
           </div>
-        </>
-      )}
+        )}
 
-      {isLit && (
         <div className={styles.actions}>
-          <BigButton
-            onClick={() => {
-              setStep('done');
-              onComplete();
-            }}
-          >
-            完成 ✔
-          </BigButton>
+          <AnimatePresence>
+            {step === 'decorate' && placed.length >= MIN_STICKERS && (
+              <motion.div key="light" initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}>
+                <BigButton onClick={lightUp}>💡 點亮燈籠</BigButton>
+              </motion.div>
+            )}
+            {isLit && (
+              <motion.div key="done" initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}>
+                <BigButton onClick={onComplete}>完成 ✔</BigButton>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
+      </div>
+
+      {drag && (
+        <img
+          className={styles.dragGhost}
+          src={LANTERN_STICKER[drag.id]}
+          alt=""
+          style={{ left: drag.px, top: drag.py }}
+          draggable={false}
+        />
       )}
     </div>
   );

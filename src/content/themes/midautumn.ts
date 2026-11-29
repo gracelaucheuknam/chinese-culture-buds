@@ -19,11 +19,6 @@ export const midautumn: Theme = {
       title: { yue: '胖胖陪你過中秋', pu: '胖胖陪你过中秋' },
     },
     {
-      id: 'ma_story',
-      type: 'story',
-      title: { yue: '月亮上的祕密', pu: '月亮上的秘密' },
-    },
-    {
       id: 'ma_lantern',
       type: 'lantern',
       title: { yue: '我的閃亮燈籠', pu: '我的闪亮灯笼' },
@@ -31,7 +26,7 @@ export const midautumn: Theme = {
     {
       id: 'ma_puzzle',
       type: 'scenepuzzle',
-      title: { yue: '中秋場景拼圖', pu: '中秋场景拼图' },
+      title: { yue: '拼一拼', pu: '拼一拼' },
       config: { themeId: 'midautumn', guide: 'puff' },
     },
   ],

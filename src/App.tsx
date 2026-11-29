@@ -5,7 +5,7 @@ import { ScreenTransition } from './components/ScreenTransition';
 import { ThemePreloadGate } from './components/ThemePreloadGate';
 import { stopNarration } from './engine/audio';
 import { ProgressProvider } from './engine/progress';
-import { parseHash, routeToHash, type Route } from './engine/routing';
+import { parseHash, recordRoute, routeToHash, type Route } from './engine/routing';
 
 const StartScreen = lazy(() =>
   import('./screens/StartScreen').then((m) => ({ default: m.StartScreen })),
@@ -33,12 +33,16 @@ const DevScreen = lazy(() =>
 );
 
 function useHashRoute(): Route {
-  const [route, setRoute] = useState<Route>(() => parseHash(window.location.hash));
+  const [route, setRoute] = useState<Route>(() => {
+    recordRoute(window.location.hash);
+    return parseHash(window.location.hash);
+  });
 
   useEffect(() => {
     const sync = () => {
       // Clear previous screen audio/subtitle before the next screen's effects run
       stopNarration();
+      recordRoute(window.location.hash);
       setRoute(parseHash(window.location.hash));
     };
     window.addEventListener('hashchange', sync);

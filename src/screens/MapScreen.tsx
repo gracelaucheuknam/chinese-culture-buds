@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { useMemo, useState } from 'react';
-import { assets } from '../content/assets';
+import { assets, stickerSrc } from '../content/assets';
 import { mapHubStand, mapIslands, type MapPoint } from '../content/map';
 import { getTheme, themes } from '../content/themes';
 import { Avatar } from '../components/Avatar';
@@ -106,7 +106,7 @@ export function MapScreen() {
         </div>
 
         {/* Whole-island hit targets */}
-        {islands.map(({ island, theme, locked, done }) => {
+        {islands.map(({ island, theme, locked }) => {
           const title = theme?.title[lang] ?? island.label[lang];
           const glowing = activeId === island.themeId && !locked;
           return (
@@ -143,23 +143,12 @@ export function MapScreen() {
                   />
                 </span>
               )}
-              {done && !locked && (
-                <img
-                  className={styles.doneBadge}
-                  src={assets.ui.medal}
-                  alt=""
-                  width={40}
-                  height={40}
-                  decoding="async"
-                  draggable={false}
-                />
-              )}
             </button>
           );
         })}
 
         {/* Labels above avatar so names are never covered */}
-        {islands.map(({ island, theme, locked }) => {
+        {islands.map(({ island, theme, locked, done }) => {
           const title = theme?.title[lang] ?? island.label[lang];
           return (
             <div
@@ -170,6 +159,9 @@ export function MapScreen() {
               style={{ left: `${island.labelPos.x}%`, top: `${island.labelPos.y}%` }}
             >
               {title}
+              {done && !locked && (
+                <img className={styles.labelSticker} src={stickerSrc(island.themeId)} alt="已獲得貼紙" draggable={false} />
+              )}
             </div>
           );
         })}

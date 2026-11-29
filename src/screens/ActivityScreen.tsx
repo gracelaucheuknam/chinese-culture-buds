@@ -4,6 +4,7 @@ import { appConfig } from '../config/app';
 import { getFilm } from '../content/films';
 import { getStory } from '../content/stories';
 import { getTheme } from '../content/themes';
+import { DecorGame } from '../activities/DecorGame';
 import { FilmPlayer } from '../activities/FilmPlayer';
 import { LanternGame } from '../activities/LanternGame';
 import { ChoiceGame, type ChoiceConfig } from '../activities/ChoiceGame';
@@ -83,6 +84,10 @@ export function ActivityScreen({ themeId, activityId }: Props) {
     );
   }
 
+  if (activity?.type === 'decor') {
+    return <DecorGame onComplete={completeAndReturn} />;
+  }
+
   if (activity?.type === 'lantern') {
     return <LanternGame onComplete={completeAndReturn} />;
   }
@@ -103,7 +108,7 @@ export function ActivityScreen({ themeId, activityId }: Props) {
   }
 
   if (activity?.type === 'zongzi') {
-    return onScene(<ZongziGame onComplete={completeAndReturn} />);
+    return <ZongziGame onComplete={completeAndReturn} />;
   }
 
   if (activity?.type === 'race') {

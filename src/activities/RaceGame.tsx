@@ -142,8 +142,9 @@ export function RaceGame({ onComplete }: Props) {
     onIdle: () => void playLine('db_idle'),
   });
 
-  const boatLeft = `${10 + progress * 0.72}%`;
-  const bgShift = (progress / FINISH_AT) * 50;
+  // the dragon head faces left, so the boat rows from right to left
+  const boatLeft = `${90 - progress * 0.72}%`;
+  const bgShift = 50 - (progress / FINISH_AT) * 50;
 
   return (
     <div className={styles.page}>

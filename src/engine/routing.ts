@@ -62,3 +62,17 @@ export function navigate(route: Route): void {
   }
   window.location.hash = next;
 }
+
+/** The screen the child was on before the current one (used e.g. to skip re-introductions). */
+const memory: { previous: Route | null; currentHash: string } = { previous: null, currentHash: '' };
+
+export function recordRoute(hash: string): void {
+  const norm = hash || '#start';
+  if (norm === memory.currentHash) return; // hashchange + popstate fire for the same move
+  memory.previous = memory.currentHash ? parseHash(memory.currentHash) : null;
+  memory.currentHash = norm;
+}
+
+export function previousRoute(): Route | null {
+  return memory.previous;
+}

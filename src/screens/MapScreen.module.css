@@ -86,6 +86,9 @@
 }
 
 .islandLabel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   position: absolute;
   transform: translate(-50%, -50%);
   z-index: 6;
@@ -179,4 +182,23 @@
   display: flex;
   justify-content: center;
   padding: 0 16px;
+}
+
+/* earned sticker sits right beside the festival name */
+.labelSticker {
+  width: 58px;
+  height: 58px;
+  margin: -14px -8px -14px 0;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 4px rgba(58, 42, 26, 0.25));
+  animation: stickerPop 0.5s ease-out;
+}
+
+@keyframes stickerPop {
+  from {
+    transform: scale(0.3) rotate(-20deg);
+  }
+  to {
+    transform: scale(1) rotate(0);
+  }
 }

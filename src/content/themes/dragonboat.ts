@@ -19,11 +19,6 @@ export const dragonboat: Theme = {
       title: { yue: '咚咚嘅龍舟日', pu: '咚咚的龙舟日' },
     },
     {
-      id: 'db_story',
-      type: 'story',
-      title: { yue: '屈原爺爺與龍舟', pu: '屈原爷爷与龙舟' },
-    },
-    {
       id: 'db_zongzi',
       type: 'zongzi',
       title: { yue: '包糭子小廚師', pu: '包粽子小厨师' },
@@ -36,7 +31,7 @@ export const dragonboat: Theme = {
     {
       id: 'db_puzzle',
       type: 'scenepuzzle',
-      title: { yue: '端午場景拼圖', pu: '端午场景拼图' },
+      title: { yue: '拼一拼', pu: '拼一拼' },
       config: { themeId: 'dragonboat', guide: 'dongdong' },
     },
   ],

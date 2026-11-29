@@ -3,12 +3,12 @@ import { assets } from '../assets';
 import type { Theme } from './types';
 
 const p = assets.yumcha.props;
-const opt = (id: string, yue: string, pu: string, img: string) => ({ id, label: { yue, pu }, img });
+const opt = (id: string, yue: string, pu: string, img: string, emoji?: string) => ({ id, label: { yue, pu }, img, emoji });
 
-const harGow = opt('hargow', '蝦餃', '虾饺', p.harGow);
+const harGow = opt('hargow', '蝦餃', '虾饺', p.harGow, '🥟');
 const siuMai = opt('siumai', '燒賣', '烧卖', p.siuMai);
 const bao = opt('bao', '叉燒包', '叉烧包', p.charSiuBao);
-const eggTart = opt('tart', '蛋撻', '蛋挞', p.eggTart);
+const eggTart = opt('tart', '蛋撻', '蛋挞', p.eggTart, '🥧');
 const cheungFun = opt('cheungfun', '腸粉', '肠粉', p.cheungFun);
 
 const orderConfig: ChoiceConfig = {
@@ -40,7 +40,6 @@ export const yumcha: Theme = {
       type: 'film',
       title: { yue: '包包帶你去飲茶', pu: '包包带你去饮茶' },
     },
-    { id: 'yc_story', type: 'story', title: { yue: '一齊去飲茶', pu: '一起去饮茶' } },
     {
       id: 'yc_order',
       type: 'choice',
@@ -51,7 +50,7 @@ export const yumcha: Theme = {
     {
       id: 'yc_puzzle',
       type: 'scenepuzzle',
-      title: { yue: '飲茶場景拼圖', pu: '饮茶场景拼图' },
+      title: { yue: '拼一拼', pu: '拼一拼' },
       config: { themeId: 'yumcha', guide: 'baobao' },
     },
   ],

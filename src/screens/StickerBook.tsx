@@ -1,4 +1,4 @@
-import { assets } from '../content/assets';
+import { assets, stickerSrc } from '../content/assets';
 import { themes } from '../content/themes';
 import { Subtitle } from '../components/Subtitle';
 import { TopBar } from '../components/TopBar';
@@ -27,11 +27,14 @@ export function StickerBook() {
               className={[styles.slot, owned ? '' : styles.locked].filter(Boolean).join(' ')}
             >
               <img
-                src={assets.ui.medal}
+                src={stickerSrc(theme.id)}
                 alt=""
                 decoding="async"
                 draggable={false}
-                style={{ opacity: owned ? 1 : 0.25 }}
+                onError={(e) => {
+                  e.currentTarget.src = assets.ui.medal;
+                }}
+                style={{ opacity: owned ? 1 : 0.25, filter: owned ? 'none' : 'grayscale(1)' }}
               />
               <span className={styles.label}>
                 {owned ? theme.sticker.name[lang] : theme.title[lang]}

@@ -14,7 +14,7 @@ import { Subtitle } from '../components/Subtitle';
 import { TopBar } from '../components/TopBar';
 import { playLine, playSfx, stopNarration } from '../engine/audio';
 import { useProgress } from '../engine/progress';
-import { navigate } from '../engine/routing';
+import { navigate, previousRoute } from '../engine/routing';
 import { useIdleHint } from '../engine/useIdleHint';
 import { SceneBackground } from '../components/SceneBackground';
 import styles from './ThemeHome.module.css';
@@ -28,8 +28,14 @@ export function ThemeHome({ themeId }: Props) {
   const name = state.profile?.name ?? '小朋友';
   const [rewardOpen, setRewardOpen] = useState(false);
   const [lockFlow, setLockFlow] = useState<'none' | 'gate' | 'survey' | 'paid'>('none');
-  const [guidePose, setGuidePose] = useState<GuidePose>('welcome');
-  const [phase, setPhase] = useState<'intro' | 'menu'>('intro');
+  // The guide introduces itself only when the child arrives from the map —
+  // coming back from a game goes straight to the menu.
+  const [returning] = useState(() => {
+    const prev = previousRoute();
+    return prev?.name === 'activity' && prev.themeId === themeId;
+  });
+  const [guidePose, setGuidePose] = useState<GuidePose>(returning ? 'idle' : 'welcome');
+  const [phase, setPhase] = useState<'intro' | 'menu'>(returning ? 'menu' : 'intro');
   const skipIntro = () => {
     stopNarration();
     setGuidePose('idle');
@@ -53,6 +59,7 @@ export function ThemeHome({ themeId }: Props) {
         void playLine('common_coming_soon');
         return;
       }
+      if (returning) return;
       // The guide introduces itself: waves and talks for the whole line, then settles
       setPhase('intro');
       setGuidePose('welcome');
@@ -70,7 +77,7 @@ export function ThemeHome({ themeId }: Props) {
       window.clearTimeout(startTimer);
       window.clearTimeout(idleTimer);
     };
-  }, [theme, name]);
+  }, [theme, name, returning]);
 
   useEffect(() => {
     if (!theme || !completedAll) return;
@@ -82,10 +89,12 @@ export function ThemeHome({ themeId }: Props) {
   }, [completedAll, theme, dispatch, name, state.stickers]);
 
   useIdleHint({
-    enabled: Boolean(theme) && theme?.status === 'ready' && !rewardOpen && lockFlow === 'none',
+    enabled: Boolean(theme) && theme?.status === 'ready' && phase === 'menu' && !rewardOpen && lockFlow === 'none',
+    // nudge, don't re-introduce: 「想玩咩呀？撳一張卡仔啦！」
+    idleMs: 12000,
     onIdle: () => {
-      setGuidePose('tilt');
-      if (theme) playLine(theme.welcomeLine, { name });
+      setGuidePose('hint');
+      void playLine('theme_pick_hint', { name }).then(() => setGuidePose('idle'));
     },
   });
 
