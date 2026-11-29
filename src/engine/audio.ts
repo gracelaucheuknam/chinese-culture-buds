@@ -302,41 +302,41 @@ export function playLine(lineId: string, vars: Record<string, string> = {}): Pro
   stopVoice();
 
   const hasName = Boolean(vars.name) && (getLine(lineId)?.[lang].includes('{name') ?? false);
-  // Pre-recorded files don't include the child's name — use TTS when name is inserted.
-  if (hasName) {
-    return speakTts(display, lang);
-  }
+  // Spoken fallback: lines with the child's name use the device voice so the name is said;
+  // a recording (made from the line's audioText, without the name) is preferred when present.
+  const ttsText = hasName ? display : (resolveAudioText(lineId, lang) ?? display);
 
-  const src = audioPath(lang, `${lineId}.mp3`);
-  if (missingAudioCache.has(src)) {
-    return speakTts(resolveAudioText(lineId, lang) ?? display, lang);
-  }
+  // Recordings: public/audio/<lang>/<guide>/<lineId>.mp3 (shared lines, per guide voice),
+  // then public/audio/<lang>/<lineId>.mp3.
+  const sources = [
+    ...(voiceGuide ? [audioPath(lang, `${voiceGuide}/${lineId}.mp3`)] : []),
+    audioPath(lang, `${lineId}.mp3`),
+  ].filter((src) => !missingAudioCache.has(src));
 
-  return new Promise((resolve) => {
-    const howl = new Howl({
-      src: [src],
-      volume: VOICE_VOLUME,
-      html5: true,
+  const token = ttsToken;
+  const tryNext = (i: number): Promise<void> => {
+    if (token !== ttsToken) return Promise.resolve();
+    if (i >= sources.length) return speakTts(ttsText, lang);
+    const src = sources[i];
+    return new Promise((resolve) => {
+      const howl = new Howl({ src: [src], volume: VOICE_VOLUME, html5: true });
+      currentVoice = howl;
+      howl.once('loaderror', () => {
+        howl.unload();
+        if (currentVoice === howl) currentVoice = null;
+        missingAudioCache.add(src);
+        void tryNext(i + 1).then(resolve);
+      });
+      howl.once('end', () => {
+        emitSubtitle(null);
+        howl.unload();
+        if (currentVoice === howl) currentVoice = null;
+        resolve();
+      });
+      howl.play();
     });
-    currentVoice = howl;
-
-    const finish = () => {
-      emitSubtitle(null);
-      howl.unload();
-      if (currentVoice === howl) currentVoice = null;
-      resolve();
-    };
-
-    howl.once('loaderror', () => {
-      howl.unload();
-      if (currentVoice === howl) currentVoice = null;
-      missingAudioCache.add(src);
-      void speakTts(resolveAudioText(lineId, lang) ?? display, lang).then(resolve);
-    });
-
-    howl.once('end', finish);
-    howl.play();
-  });
+  };
+  return tryNext(0);
 }
 
 export function pauseVoice(): void {

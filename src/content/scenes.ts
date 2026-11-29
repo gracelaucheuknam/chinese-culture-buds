@@ -148,7 +148,12 @@ lines.push(
   { id: 'scene_snap', yue: '啱啦！', pu: '对了！' },
   { id: 'scene_retry', yue: '再試吓！', pu: '再试试！' },
   { id: 'scene_done', yue: '拼好啦！好叻呀！', pu: '拼好了！真棒！' },
-  { id: 'theme_pick_hint', yue: '{name}，想玩咩呀？撳一張卡仔啦！', pu: '{name}，想玩什么呀？点一张卡片吧！' },
+  {
+    id: 'theme_pick_hint',
+    yue: '{name}，想玩咩呀？撳一張卡仔啦！',
+    pu: '{name}，想玩什么呀？点一张卡片吧！',
+    audioText: { yue: '想玩咩呀？撳一張卡仔啦！', pu: '想玩什么呀？点一张卡片吧！' },
+  },
   { id: 'scene_find_retry', yue: '唔係呢度，再搵吓！', pu: '不是这里，再找找！' },
   { id: 'ny_decor_intro', yue: '新年到！將揮春、燈籠同炮仗拖去門口啱嘅位置！', pu: '新年到！把春联、灯笼和鞭炮拖到门口对的位置！' },
   { id: 'ny_decor_fact_faichun', yue: '揮春貼喺門上，祝大家新年好運！', pu: '春联贴在门上，祝大家新年好运！' },
