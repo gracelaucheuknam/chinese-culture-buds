@@ -46,18 +46,18 @@ export const yumchaLines: Line[] = [
   },
   {
     id: 'yc_order_1',
-    yue: '搵蝦餃！',
-    pu: '找虾饺！',
+    yue: '小朋友，蝦餃喺邊度呀？',
+    pu: '小朋友，虾饺在哪里呀？',
   },
   {
     id: 'yc_order_2',
-    yue: '搵燒賣！',
-    pu: '找烧卖！',
+    yue: '小朋友，燒賣喺邊度呀？',
+    pu: '小朋友，烧卖在哪里呀？',
   },
   {
     id: 'yc_order_3',
-    yue: '搵叉燒包！',
-    pu: '找叉烧包！',
+    yue: '小朋友，叉燒包喺邊度呀？',
+    pu: '小朋友，叉烧包在哪里呀？',
   },
   {
     id: 'yc_order_done',

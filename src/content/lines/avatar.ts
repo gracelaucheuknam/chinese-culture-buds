@@ -8,8 +8,8 @@ export const avatarLines: Line[] = [
   },
   {
     id: 'avatar_head',
-    yue: '你屬乜嘢呀？撳一隻啦！',
-    pu: '你属什么呀？点一只吧！',
+    yue: '小朋友，你係咩生肖呀？揀一隻你鍾意嘅啦～',
+    pu: '小朋友，你是什么生肖呀？选一只你喜欢的吧～',
   },
   {
     id: 'avatar_gender',

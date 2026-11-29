@@ -88,8 +88,8 @@ export function AvatarCreator() {
 
       {step === 'head' && (
         <>
-          <h1 className={styles.title}>你屬乜嘢呀？</h1>
-          <p className={styles.hint}>撳一隻生肖</p>
+          <h1 className={styles.title}>你係咩生肖呀？</h1>
+          <p className={styles.hint}>揀一隻你鍾意嘅生肖啦</p>
           <div className={styles.grid}>
             {avatarHeads.map((opt) => (
               <button

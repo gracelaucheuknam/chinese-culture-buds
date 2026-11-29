@@ -61,7 +61,10 @@ export function ChoiceGame({ config, onComplete }: Props) {
   const current = config.rounds[round];
 
   useEffect(() => {
-    if (!finished && current) void playLine(current.promptLine);
+    if (finished || !current) return;
+    // wait for the page change to finish so nothing cuts the question off
+    const t = window.setTimeout(() => void playLine(current.promptLine), round === 0 ? 450 : 0);
+    return () => window.clearTimeout(t);
   }, [round, finished, current]);
 
   useIdleHint({
