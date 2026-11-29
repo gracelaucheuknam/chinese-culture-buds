@@ -296,6 +296,7 @@ export function avatarBodySrc(outfit: OutfitId, gender: Gender): string {
 /** Activity card icons on ThemeHome (no emoji). */
 export const activityIconSrc: Record<string, string> = {
   story: assets.ui.iconPlay,
+  film: assets.ui.iconPlay,
   lantern: assets.midautumn.lantern.shapeRound,
   puzzle: assets.ui.iconStar,
   zongzi: assets.dragonboat.zongzi.zongziDone,

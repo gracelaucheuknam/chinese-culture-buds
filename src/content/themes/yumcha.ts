@@ -50,6 +50,11 @@ export const yumcha: Theme = {
   welcomeLine: 'yc_welcome',
   completeLine: 'yc_complete',
   activities: [
+    {
+      id: 'yc_film',
+      type: 'film',
+      title: { yue: '睇動畫', pu: '看动画' },
+    },
     { id: 'yc_story', type: 'story', title: { yue: '一齊去飲茶', pu: '一起去饮茶' } },
     {
       id: 'yc_order',

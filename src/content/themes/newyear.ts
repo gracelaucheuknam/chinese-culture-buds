@@ -52,6 +52,11 @@ export const newyear: Theme = {
   welcomeLine: 'ny_welcome',
   completeLine: 'ny_complete',
   activities: [
+    {
+      id: 'ny_film',
+      type: 'film',
+      title: { yue: '睇動畫', pu: '看动画' },
+    },
     { id: 'ny_story', type: 'story', title: { yue: '年獸嚟咗', pu: '年兽来了' } },
     {
       id: 'ny_find',

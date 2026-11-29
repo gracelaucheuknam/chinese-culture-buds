@@ -14,6 +14,11 @@ export const midautumn: Theme = {
   completeLine: 'ma_complete',
   activities: [
     {
+      id: 'ma_film',
+      type: 'film',
+      title: { yue: '睇動畫', pu: '看动画' },
+    },
+    {
       id: 'ma_story',
       type: 'story',
       title: { yue: '月亮上的祕密', pu: '月亮上的秘密' },

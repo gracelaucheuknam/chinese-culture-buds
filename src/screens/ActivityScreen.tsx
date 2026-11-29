@@ -1,8 +1,10 @@
 import type React from 'react';
 import { isActivityLocked } from '../config/access';
 import { appConfig } from '../config/app';
+import { getFilm } from '../content/films';
 import { getStory } from '../content/stories';
 import { getTheme } from '../content/themes';
+import { FilmPlayer } from '../activities/FilmPlayer';
 import { LanternGame } from '../activities/LanternGame';
 import { ChoiceGame, type ChoiceConfig } from '../activities/ChoiceGame';
 import { PuzzleGame, type PuzzleConfig } from '../activities/PuzzleGame';
@@ -60,6 +62,13 @@ export function ActivityScreen({ themeId, activityId }: Props) {
     const story = getStory(activityId);
     if (story) {
       return <StoryPlayer story={story} onComplete={completeAndReturn} />;
+    }
+  }
+
+  if (activity?.type === 'film') {
+    const film = getFilm(activityId);
+    if (film) {
+      return <FilmPlayer themeId={themeId} film={film} bg={theme?.bg} onComplete={completeAndReturn} />;
     }
   }
 

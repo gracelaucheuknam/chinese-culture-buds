@@ -1,0 +1,85 @@
+.page {
+  --film-subtitle-reserve: 140px;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Between the top bar and the subtitle panel; the film never sits under either. */
+.stage {
+  position: absolute;
+  top: 128px;
+  bottom: calc(var(--film-subtitle-reserve) + 24px);
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 24px;
+}
+
+/* 480p film: framed at a modest size (never stretched edge to edge) so it stays crisp. */
+.frame {
+  position: relative;
+  width: min(88vw, calc((100vh - 128px - var(--film-subtitle-reserve) - 24px) * 16 / 9));
+  max-width: 1280px;
+  aspect-ratio: 16 / 9;
+  border-radius: 28px;
+  overflow: hidden;
+  background: #2a1d12;
+  border: 6px solid #fff8ef;
+  box-shadow: 0 14px 40px rgba(58, 42, 26, 0.35);
+}
+
+.video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.playBtn {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  border: 6px solid #fff;
+  background: var(--color-primary);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+.playBtn img {
+  width: 96px;
+  height: 96px;
+  pointer-events: none;
+}
+
+.endPanel {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  flex-wrap: wrap;
+  background: rgba(255, 248, 239, 0.55);
+  backdrop-filter: blur(2px);
+}
+
+.note {
+  width: 100%;
+  text-align: center;
+  font-size: var(--subtitle-size);
+  font-weight: 700;
+  color: var(--color-text);
+  margin: 0;
+}

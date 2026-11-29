@@ -14,6 +14,11 @@ export const dragonboat: Theme = {
   completeLine: 'db_complete',
   activities: [
     {
+      id: 'db_film',
+      type: 'film',
+      title: { yue: '睇動畫', pu: '看动画' },
+    },
+    {
       id: 'db_story',
       type: 'story',
       title: { yue: '屈原爺爺與龍舟', pu: '屈原爷爷与龙舟' },

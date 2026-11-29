@@ -4,6 +4,7 @@ import { dragonboatLines } from './dragonboat';
 import { midautumnLines } from './midautumn';
 import { newyearLines } from './newyear';
 import { yumchaLines } from './yumcha';
+import { filmLines } from '../films';
 import type { Lang, Line } from '../types';
 
 const lineMap = new Map<string, Line>();
@@ -20,6 +21,7 @@ registerLines(midautumnLines);
 registerLines(dragonboatLines);
 registerLines(newyearLines);
 registerLines(yumchaLines);
+registerLines(filmLines);
 
 export function getLine(lineId: string): Line | undefined {
   return lineMap.get(lineId);
