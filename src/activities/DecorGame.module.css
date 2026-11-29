@@ -9,8 +9,8 @@
 
 .main {
   position: absolute;
-  top: 100px;
-  bottom: 150px;
+  top: 92px;
+  bottom: 146px;
   left: var(--side-guide-w);
   right: 16px;
   display: flex;
@@ -40,8 +40,8 @@
 
 .frame {
   position: relative;
-  height: min(100%, 520px);
-  aspect-ratio: 626 / 470;
+  height: min(100%, 680px);
+  aspect-ratio: 500 / 470;
   border-radius: 20px;
   overflow: hidden;
   outline: 5px solid #fff;
@@ -118,7 +118,7 @@
 
 .item {
   position: relative;
-  width: clamp(120px, 11vw, 148px);
+  width: clamp(112px, 10vw, 136px);
   padding: 6px;
   border-radius: 18px;
   background: #fff;
@@ -171,7 +171,10 @@
 }
 
 .actions {
-  min-height: 88px;
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 6;
   display: flex;
   align-items: center;
   justify-content: center;

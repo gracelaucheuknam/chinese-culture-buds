@@ -45,7 +45,7 @@ const STICKERS: Array<{ id: StickerId; label: string }> = [
   { id: 'osmanthus', label: '桂花' },
 ];
 
-const MIN_STICKERS = 3;
+const MIN_STICKERS = 1;
 const MAX_STICKERS = 12;
 
 type Placed = { key: number; id: StickerId; x: number; y: number };
@@ -193,6 +193,7 @@ export function LanternGame({ onComplete }: Props) {
             </div>
 
             {step === 'decorate' && (
+              <div className={styles.side}>
               <div className={styles.palette} aria-label="裝飾">
                 {STICKERS.map((s) => (
                   <div
@@ -210,17 +211,20 @@ export function LanternGame({ onComplete }: Props) {
                   </div>
                 ))}
               </div>
+              <AnimatePresence>
+                {placed.length >= MIN_STICKERS && (
+                  <motion.div key="light" initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}>
+                    <BigButton onClick={lightUp}>💡 點亮燈籠</BigButton>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+              </div>
             )}
           </div>
         )}
 
-        <div className={styles.actions}>
+        <div className={[styles.actions, isLit ? '' : styles.actionsEmpty].join(' ')}>
           <AnimatePresence>
-            {step === 'decorate' && placed.length >= MIN_STICKERS && (
-              <motion.div key="light" initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}>
-                <BigButton onClick={lightUp}>💡 點亮燈籠</BigButton>
-              </motion.div>
-            )}
             {isLit && (
               <motion.div key="done" initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}>
                 <BigButton onClick={onComplete}>完成 ✔</BigButton>

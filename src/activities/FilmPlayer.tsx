@@ -6,6 +6,8 @@ import { filmQuizzes, type SceneThemeId } from '../content/scenes';
 import { ChoiceGame } from './ChoiceGame';
 import { BigButton } from '../components/BigButton';
 import { SceneBackground } from '../components/SceneBackground';
+import { SideGuide } from '../components/SideGuide';
+import { getTheme } from '../content/themes';
 import { Subtitle } from '../components/Subtitle';
 import { TopBar } from '../components/TopBar';
 import { pauseVoice, playLine, playSfx, resumeVoice, stopNarration } from '../engine/audio';
@@ -36,6 +38,8 @@ export function FilmPlayer({ themeId, film, bg, onComplete }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const fired = useRef<Set<number>>(new Set());
   const [phase, setPhase] = useState<Phase>('ready');
+  const [talking, setTalking] = useState(false);
+  const guide = getTheme(themeId)?.guide;
 
   useEffect(() => {
     const v = videoRef.current;
@@ -53,7 +57,8 @@ export function FilmPlayer({ themeId, film, bg, onComplete }: Props) {
     film.cues.forEach((cue, i) => {
       if (!fired.current.has(i) && v.currentTime >= cue.at && v.currentTime < cue.at + 3) {
         fired.current.add(i);
-        void playLine(cue.line);
+        setTalking(true);
+        void playLine(cue.line).then(() => setTalking(false));
       }
     });
   }, [film.cues]);
@@ -99,6 +104,7 @@ export function FilmPlayer({ themeId, film, bg, onComplete }: Props) {
     <div className={styles.page}>
       <SceneBackground src={bg} wash={0.6} />
       <TopBar backTo="theme" themeId={themeId} />
+      {guide && <SideGuide id={guide} pose={phase === 'ended' ? 'cheer' : talking ? 'talk' : 'idle'} />}
 
       <div className={styles.stage}>
         <div className={styles.frame} onClick={phase === 'playing' ? pause : undefined}>

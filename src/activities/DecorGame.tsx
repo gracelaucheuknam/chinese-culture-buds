@@ -14,20 +14,20 @@ import styles from './DecorGame.module.css';
 type Kind = 'faichun' | 'lantern' | 'firecracker';
 
 const KINDS: Record<Kind, { img: string; label: string; size: number; fact: string }> = {
-  faichun: { img: assets.newyear.props.faiChun, label: '揮春', size: 14, fact: 'ny_decor_fact_faichun' },
-  lantern: { img: assets.newyear.props.lanternRed, label: '🏮 燈籠', size: 18, fact: 'ny_decor_fact_lantern' },
-  firecracker: { img: assets.newyear.props.firecracker, label: '🧨 炮仗', size: 16, fact: 'ny_decor_fact_firecracker' },
+  faichun: { img: assets.newyear.props.faiChun, label: '揮春', size: 10, fact: 'ny_decor_fact_faichun' },
+  lantern: { img: assets.newyear.props.lanternRed, label: '🏮 燈籠', size: 20, fact: 'ny_decor_fact_lantern' },
+  firecracker: { img: assets.newyear.props.firecracker, label: '🧨 炮仗', size: 17, fact: 'ny_decor_fact_firecracker' },
 };
 
 /** Where each decoration belongs on the door picture (x%, y% of the picture). */
 const SLOTS: Array<{ id: string; kind: Kind; x: number; y: number }> = [
-  { id: 'fc1', kind: 'faichun', x: 45, y: 48 },
-  { id: 'fc2', kind: 'faichun', x: 55.5, y: 48 },
+  { id: 'fc1', kind: 'faichun', x: 44, y: 46 },
+  { id: 'fc2', kind: 'faichun', x: 56.5, y: 46 },
   { id: 'lt0', kind: 'lantern', x: 50, y: 13 },
-  { id: 'lt1', kind: 'lantern', x: 21, y: 38 },
-  { id: 'lt2', kind: 'lantern', x: 79, y: 38 },
-  { id: 'fk1', kind: 'firecracker', x: 31, y: 56 },
-  { id: 'fk2', kind: 'firecracker', x: 69, y: 56 },
+  { id: 'lt1', kind: 'lantern', x: 14, y: 38 },
+  { id: 'lt2', kind: 'lantern', x: 86, y: 38 },
+  { id: 'fk1', kind: 'firecracker', x: 26.5, y: 56 },
+  { id: 'fk2', kind: 'firecracker', x: 73.5, y: 56 },
 ];
 
 const DOOR = `${import.meta.env.BASE_URL}assets/newyear/story/door_decor.webp`;
@@ -76,12 +76,12 @@ export function DecorGame({ onComplete }: Props) {
     if (!box) return;
     const x = ((e.clientX - box.left) / box.width) * 100;
     const y = ((e.clientY - box.top) / box.height) * 100;
-    // nearest empty slot within reach (y scaled to the 4:3 picture)
+    // nearest empty slot within reach (y scaled to the picture's shape)
     let best: (typeof SLOTS)[number] | null = null;
     let bestD = Infinity;
     for (const s of SLOTS) {
       if (filled[s.id]) continue;
-      const d = Math.hypot(x - s.x, (y - s.y) * 0.75);
+      const d = Math.hypot(x - s.x, (y - s.y) * 0.94);
       if (d < bestD) {
         best = s;
         bestD = d;
@@ -175,15 +175,13 @@ export function DecorGame({ onComplete }: Props) {
             </div>
           )}
         </div>
-        <div className={styles.actions}>
-          <AnimatePresence>
-            {done && (
-              <motion.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}>
-                <BigButton onClick={onComplete}>完成 ✔</BigButton>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
+        <AnimatePresence>
+          {done && (
+            <motion.div className={styles.actions} initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}>
+              <BigButton onClick={onComplete}>完成 ✔</BigButton>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
       {drag && (

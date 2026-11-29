@@ -132,8 +132,8 @@ export const filmQuizzes: Record<SceneThemeId, ChoiceConfig> = {
     { line: 'ny_quiz_3', yue: '新年，邊個出嚟跳舞呀？', pu: '新年，谁出来跳舞呀？', answer: ['newyear', 4], others: [['dragonboat', 4], ['yumcha', 4]] },
   ]),
   yumcha: quiz('yumcha', 'baobao', 'yc', [
-    { line: 'yc_quiz_1', yue: '飲茶嘅時候，邊個喺度斟茶呀？', pu: '饮茶的时候，谁在倒茶呀？', answer: ['yumcha', 2], others: [['newyear', 3], ['midautumn', 2]] },
-    { line: 'yc_quiz_2', yue: '飲茶，點心車推咗咩嚟呀？', pu: '饮茶，点心车推来了什么呀？', answer: ['yumcha', 3], others: [['dragonboat', 2], ['newyear', 2]] },
+    { line: 'yc_quiz_1', yue: '飲茶嘅時候，邊幅圖係斟茶呀？', pu: '饮茶的时候，哪幅图是倒茶呀？', answer: ['yumcha', 2], others: [['newyear', 3], ['midautumn', 2]] },
+    { line: 'yc_quiz_2', yue: '邊幅圖有點心車推點心嚟呀？', pu: '哪幅图有点心车推点心来呀？', answer: ['yumcha', 3], others: [['dragonboat', 2], ['newyear', 2]] },
     { line: 'yc_quiz_3', yue: '邊個係叉燒包包包呀？', pu: '谁是叉烧包包包呀？', answer: ['yumcha', 4], others: [['dragonboat', 1], ['newyear', 1]] },
   ]),
 };

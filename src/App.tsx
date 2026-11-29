@@ -3,7 +3,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { LoadingOverlay, LoadingScreen } from './components/LoadingScreen';
 import { ScreenTransition } from './components/ScreenTransition';
 import { ThemePreloadGate } from './components/ThemePreloadGate';
-import { stopNarration } from './engine/audio';
+import { stopNarration, setVoiceGuide } from './engine/audio';
 import { ProgressProvider } from './engine/progress';
 import { parseHash, recordRoute, routeToHash, type Route } from './engine/routing';
 
@@ -42,6 +42,7 @@ function useHashRoute(): Route {
     const sync = () => {
       // Clear previous screen audio/subtitle before the next screen's effects run
       stopNarration();
+      setVoiceGuide(null);
       recordRoute(window.location.hash);
       setRoute(parseHash(window.location.hash));
     };

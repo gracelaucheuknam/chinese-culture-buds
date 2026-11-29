@@ -26,6 +26,25 @@ let subtitleListener: ((text: string | null) => void) | null = null;
 let currentSubtitle: string | null = null;
 
 const missingAudioCache = new Set<string>();
+
+/**
+ * Each festival guide has its own voice. Devices usually have only one or two Cantonese
+ * voices, so every guide gets a different pitch and speed (and a different voice when the
+ * device has several). Recorded mp3s, when added, play as recorded.
+ */
+export type VoiceGuide = 'puff' | 'dongdong' | 'caicai' | 'baobao';
+const GUIDE_VOICE: Record<VoiceGuide, { pitch: number; rate: number; pick: number }> = {
+  puff: { pitch: 1.45, rate: 0.9, pick: 0 }, // 胖胖: soft, high little rabbit
+  dongdong: { pitch: 0.75, rate: 0.88, pick: 1 }, // 咚咚: low, steady little dragon
+  caicai: { pitch: 1.25, rate: 1.05, pick: 2 }, // 彩彩: lively, quick lion cub
+  baobao: { pitch: 1.05, rate: 0.82, pick: 3 }, // 包包: round, slow and cosy bun
+};
+let voiceGuide: VoiceGuide | null = null;
+
+/** Called by theme screens and games so lines are spoken in that festival guide's voice. */
+export function setVoiceGuide(id: VoiceGuide | null): void {
+  voiceGuide = id;
+}
 const synthCtxRef: { current: AudioContext | null } = { current: null };
 
 export function setAudioSettings(next: Partial<AudioSettings>): void {
@@ -203,6 +222,15 @@ function speakTts(text: string, lang: Lang): Promise<void> {
   utter.rate = 0.9;
   const prefer = pickVoice(lang);
   if (prefer) utter.voice = prefer;
+  if (voiceGuide) {
+    const v = GUIDE_VOICE[voiceGuide];
+    utter.pitch = v.pitch;
+    utter.rate = v.rate;
+    const all = window.speechSynthesis
+      .getVoices()
+      .filter((x) => (lang === 'yue' ? /zh[-_]HK|yue|Cantonese/i : /zh[-_]CN|Chinese/i).test(`${x.lang} ${x.name}`));
+    if (all.length > 1) utter.voice = all[v.pick % all.length];
+  }
 
   return new Promise((resolve) => {
     let done = false;

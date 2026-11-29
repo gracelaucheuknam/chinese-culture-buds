@@ -12,7 +12,7 @@
   position: absolute;
   top: 128px;
   bottom: calc(var(--film-subtitle-reserve) + 24px);
-  left: 0;
+  left: calc(var(--side-guide-w) - 24px);
   right: 0;
   display: flex;
   align-items: center;
@@ -23,7 +23,7 @@
 /* 480p film: framed at a modest size (never stretched edge to edge) so it stays crisp. */
 .frame {
   position: relative;
-  width: min(88vw, calc((100vh - 128px - var(--film-subtitle-reserve) - 24px) * 16 / 9));
+  width: min(calc(100vw - var(--side-guide-w) - 40px), calc((100vh - 128px - var(--film-subtitle-reserve) - 24px) * 16 / 9));
   max-width: 1280px;
   aspect-ratio: 16 / 9;
   border-radius: 28px;

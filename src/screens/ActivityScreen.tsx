@@ -15,7 +15,8 @@ import { StoryPlayer } from '../activities/StoryPlayer';
 import { ZongziGame } from '../activities/ZongziGame';
 import { BigButton } from '../components/BigButton';
 import { SceneBackground } from '../components/SceneBackground';
-import { playSfx } from '../engine/audio';
+import { playSfx, setVoiceGuide } from '../engine/audio';
+import { useEffect } from 'react';
 import { useProgress } from '../engine/progress';
 import { navigate } from '../engine/routing';
 import { ActivityPlaceholder } from './ActivityPlaceholder';
@@ -31,6 +32,9 @@ export function ActivityScreen({ themeId, activityId }: Props) {
   const activity = activityIndex >= 0 ? theme?.activities[activityIndex] : undefined;
   const { state, dispatch } = useProgress();
   const lang = state.profile?.lang ?? appConfig.defaultLang;
+  useEffect(() => {
+    setVoiceGuide(theme?.guide ?? null);
+  }, [theme]);
 
   /** Games sit on the festival's own picture, washed out so the pieces stand out. */
   const onScene = (node: React.ReactNode) => (

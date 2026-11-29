@@ -23,6 +23,12 @@
 
 .title {
   margin: 0;
+  padding: 4px 22px;
+  border-radius: 999px;
+  background: rgba(255, 252, 245, 0.88);
+  position: relative;
+  z-index: 5;
+  flex-shrink: 0;
   font-size: var(--subtitle-size);
   font-weight: 800;
   color: var(--color-primary-deep);
@@ -31,7 +37,8 @@
 
 .night .title {
   color: #fff8e1;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  background: rgba(26, 35, 126, 0.55);
+  text-shadow: none;
 }
 
 /* ---- shape choice ---- */
@@ -83,7 +90,7 @@
 
 .lanternWrap {
   position: relative;
-  height: min(100%, 460px);
+  height: min(100%, 560px);
   aspect-ratio: 0.85;
   transform-origin: top center;
   touch-action: none;
@@ -98,7 +105,7 @@
 
 .placed {
   position: absolute;
-  width: 28%;
+  width: 24%;
   aspect-ratio: 1;
   object-fit: contain;
   cursor: grab;
@@ -168,6 +175,17 @@
   pointer-events: none;
   z-index: 50;
   filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.3));
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.actionsEmpty {
+  display: none !important;
 }
 
 .actions {

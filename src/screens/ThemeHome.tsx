@@ -12,7 +12,7 @@ import { ParentGate } from '../components/ParentGate';
 import { StickerReward } from '../components/StickerReward';
 import { Subtitle } from '../components/Subtitle';
 import { TopBar } from '../components/TopBar';
-import { playLine, playSfx, stopNarration } from '../engine/audio';
+import { playLine, playSfx, setVoiceGuide, stopNarration } from '../engine/audio';
 import { useProgress } from '../engine/progress';
 import { navigate, previousRoute } from '../engine/routing';
 import { useIdleHint } from '../engine/useIdleHint';
@@ -41,6 +41,10 @@ export function ThemeHome({ themeId }: Props) {
     setGuidePose('idle');
     setPhase('menu');
   };
+
+  useEffect(() => {
+    setVoiceGuide(theme?.guide ?? null);
+  }, [theme]);
 
   const completedAll = useMemo(() => {
     if (!theme || theme.activities.length === 0) return false;
