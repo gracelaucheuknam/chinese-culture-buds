@@ -9,6 +9,7 @@ import { LanternGame } from '../activities/LanternGame';
 import { ChoiceGame, type ChoiceConfig } from '../activities/ChoiceGame';
 import { PuzzleGame, type PuzzleConfig } from '../activities/PuzzleGame';
 import { RaceGame } from '../activities/RaceGame';
+import { ScenePuzzleGame, type ScenePuzzleConfig } from '../activities/ScenePuzzleGame';
 import { StoryPlayer } from '../activities/StoryPlayer';
 import { ZongziGame } from '../activities/ZongziGame';
 import { BigButton } from '../components/BigButton';
@@ -70,6 +71,16 @@ export function ActivityScreen({ themeId, activityId }: Props) {
     if (film) {
       return <FilmPlayer themeId={themeId} film={film} bg={theme?.bg} onComplete={completeAndReturn} />;
     }
+  }
+
+  if (activity?.type === 'scenepuzzle' && activity.config) {
+    return onScene(
+      <ScenePuzzleGame
+        activityId={activity.id}
+        config={activity.config as unknown as ScenePuzzleConfig}
+        onComplete={completeAndReturn}
+      />,
+    );
   }
 
   if (activity?.type === 'lantern') {

@@ -16,7 +16,7 @@ export const dragonboat: Theme = {
     {
       id: 'db_film',
       type: 'film',
-      title: { yue: '睇動畫', pu: '看动画' },
+      title: { yue: '咚咚嘅龍舟日', pu: '咚咚的龙舟日' },
     },
     {
       id: 'db_story',
@@ -32,6 +32,12 @@ export const dragonboat: Theme = {
       id: 'db_race',
       type: 'race',
       title: { yue: '龍舟齊齊划', pu: '龙舟齐齐划' },
+    },
+    {
+      id: 'db_puzzle',
+      type: 'scenepuzzle',
+      title: { yue: '端午場景拼圖', pu: '端午场景拼图' },
+      config: { themeId: 'dragonboat', guide: 'dongdong' },
     },
   ],
 };

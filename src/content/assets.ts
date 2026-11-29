@@ -297,6 +297,7 @@ export function avatarBodySrc(outfit: OutfitId, gender: Gender): string {
 export const activityIconSrc: Record<string, string> = {
   story: assets.ui.iconPlay,
   film: assets.ui.iconPlay,
+  scenepuzzle: assets.ui.iconStar,
   lantern: assets.midautumn.lantern.shapeRound,
   puzzle: assets.ui.iconStar,
   zongzi: assets.dragonboat.zongzi.zongziDone,

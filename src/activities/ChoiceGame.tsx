@@ -32,6 +32,8 @@ export type ChoiceConfig = {
   title: { yue: string; pu: string };
   rounds: ChoiceRound[];
   doneLine: string;
+  /** 16:9 scene-picture cards (film quiz) instead of square item cards. */
+  wide?: boolean;
 };
 
 type Props = {
@@ -122,7 +124,7 @@ export function ChoiceGame({ config, onComplete }: Props) {
             <motion.button
               key={opt.id}
               type="button"
-              className={[styles.option, found === opt.id ? styles.correct : '']
+              className={[styles.option, config.wide ? styles.wide : '', found === opt.id ? styles.correct : '']
                 .filter(Boolean)
                 .join(' ')}
               onClick={() => pick(opt)}

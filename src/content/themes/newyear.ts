@@ -1,5 +1,4 @@
 import type { ChoiceConfig } from '../../activities/ChoiceGame';
-import type { PuzzleConfig } from '../../activities/PuzzleGame';
 import { assets } from '../assets';
 import type { Theme } from './types';
 
@@ -26,20 +25,6 @@ const findConfig: ChoiceConfig = {
   ],
 };
 
-const puzzleConfig: PuzzleConfig = {
-  themeId: 'newyear',
-  guide: 'caicai',
-  title: '新年拼圖',
-  images: [assets.newyear.puzzle.puzzle1, assets.newyear.puzzle.puzzle2],
-  lines: {
-    intro: 'ny_puzzle_intro',
-    good: 'ny_puzzle_good',
-    retry: 'ny_puzzle_retry',
-    next: 'ny_puzzle_next',
-    idle: 'ny_idle',
-  },
-};
-
 export const newyear: Theme = {
   id: 'newyear',
   status: 'ready',
@@ -55,7 +40,7 @@ export const newyear: Theme = {
     {
       id: 'ny_film',
       type: 'film',
-      title: { yue: '睇動畫', pu: '看动画' },
+      title: { yue: '彩彩賀新年', pu: '彩彩贺新年' },
     },
     { id: 'ny_story', type: 'story', title: { yue: '年獸嚟咗', pu: '年兽来了' } },
     {
@@ -67,10 +52,9 @@ export const newyear: Theme = {
     },
     {
       id: 'ny_puzzle',
-      type: 'puzzle',
-      title: { yue: '新年拼圖', pu: '新年拼图' },
-      icon: p.faiChun,
-      config: puzzleConfig,
+      type: 'scenepuzzle',
+      title: { yue: '新年場景拼圖', pu: '新年场景拼图' },
+      config: { themeId: 'newyear', guide: 'caicai' },
     },
   ],
 };

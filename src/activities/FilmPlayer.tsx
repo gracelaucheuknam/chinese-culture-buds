@@ -2,6 +2,8 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { assets } from '../content/assets';
 import type { FilmConfig } from '../content/films';
+import { filmQuizzes, type SceneThemeId } from '../content/scenes';
+import { ChoiceGame } from './ChoiceGame';
 import { BigButton } from '../components/BigButton';
 import { SceneBackground } from '../components/SceneBackground';
 import { Subtitle } from '../components/Subtitle';
@@ -18,7 +20,7 @@ type Props = {
   onComplete: () => void;
 };
 
-type Phase = 'ready' | 'playing' | 'paused' | 'ended' | 'error';
+type Phase = 'ready' | 'playing' | 'paused' | 'ended' | 'error' | 'quiz';
 
 /** Film music sits under the guide's narration. */
 const MUSIC_VOLUME = 0.35;
@@ -80,7 +82,18 @@ export function FilmPlayer({ themeId, film, bg, onComplete }: Props) {
     setPhase('paused');
   };
 
+  const quiz = filmQuizzes[themeId as SceneThemeId];
   const showPlay = phase === 'ready' || phase === 'paused';
+
+  // 動畫問答: picture questions about what the child just watched
+  if (phase === 'quiz' && quiz) {
+    return (
+      <div className="scene-host" style={{ position: 'relative', width: '100%', height: '100%', isolation: 'isolate' }}>
+        <SceneBackground src={bg} wash={0.55} />
+        <ChoiceGame config={quiz} onComplete={onComplete} />
+      </div>
+    );
+  }
 
   return (
     <div className={styles.page}>
@@ -127,9 +140,21 @@ export function FilmPlayer({ themeId, film, bg, onComplete }: Props) {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
             >
-              <BigButton onClick={play}>再睇一次</BigButton>
-              <BigButton variant="secondary" onClick={onComplete}>
-                完成 ✓
+              {quiz ? (
+                <BigButton
+                  onClick={() => {
+                    playSfx('tap');
+                    stopNarration();
+                    setPhase('quiz');
+                  }}
+                >
+                  玩問答
+                </BigButton>
+              ) : (
+                <BigButton onClick={onComplete}>完成 ✓</BigButton>
+              )}
+              <BigButton variant="secondary" onClick={play}>
+                再睇一次
               </BigButton>
             </motion.div>
           )}

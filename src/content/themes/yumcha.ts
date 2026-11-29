@@ -1,5 +1,4 @@
 import type { ChoiceConfig } from '../../activities/ChoiceGame';
-import type { PuzzleConfig } from '../../activities/PuzzleGame';
 import { assets } from '../assets';
 import type { Theme } from './types';
 
@@ -24,20 +23,6 @@ const orderConfig: ChoiceConfig = {
   ],
 };
 
-const puzzleConfig: PuzzleConfig = {
-  themeId: 'yumcha',
-  guide: 'baobao',
-  title: '點心拼圖',
-  images: [assets.yumcha.puzzle.puzzle1, assets.yumcha.puzzle.puzzle2],
-  lines: {
-    intro: 'yc_puzzle_intro',
-    good: 'yc_puzzle_good',
-    retry: 'yc_puzzle_retry',
-    next: 'yc_puzzle_next',
-    idle: 'yc_idle',
-  },
-};
-
 export const yumcha: Theme = {
   id: 'yumcha',
   status: 'ready',
@@ -53,7 +38,7 @@ export const yumcha: Theme = {
     {
       id: 'yc_film',
       type: 'film',
-      title: { yue: '睇動畫', pu: '看动画' },
+      title: { yue: '包包帶你去飲茶', pu: '包包带你去饮茶' },
     },
     { id: 'yc_story', type: 'story', title: { yue: '一齊去飲茶', pu: '一起去饮茶' } },
     {
@@ -65,10 +50,9 @@ export const yumcha: Theme = {
     },
     {
       id: 'yc_puzzle',
-      type: 'puzzle',
-      title: { yue: '點心拼圖', pu: '点心拼图' },
-      icon: p.siuMai,
-      config: puzzleConfig,
+      type: 'scenepuzzle',
+      title: { yue: '飲茶場景拼圖', pu: '饮茶场景拼图' },
+      config: { themeId: 'yumcha', guide: 'baobao' },
     },
   ],
 };

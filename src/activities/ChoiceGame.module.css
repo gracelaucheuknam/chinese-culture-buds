@@ -74,6 +74,19 @@
   touch-action: manipulation;
 }
 
+.option.wide {
+  width: clamp(240px, 29vw, 360px);
+  height: auto;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 24px;
+}
+
+.option.wide .optionImg {
+  object-fit: cover;
+}
+
 .option:active {
   transform: translateY(3px);
 }
