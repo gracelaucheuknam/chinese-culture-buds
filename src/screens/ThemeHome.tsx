@@ -42,9 +42,7 @@ export function ThemeHome({ themeId }: Props) {
     setPhase('menu');
   };
 
-  useEffect(() => {
-    setVoiceGuide(theme?.guide ?? null);
-  }, [theme]);
+  setVoiceGuide(theme?.guide ?? null);
 
   const completedAll = useMemo(() => {
     if (!theme || theme.activities.length === 0) return false;

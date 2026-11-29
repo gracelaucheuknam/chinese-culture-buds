@@ -309,7 +309,9 @@ export function playLine(lineId: string, vars: Record<string, string> = {}): Pro
   // Recordings: public/audio/<lang>/<guide>/<lineId>.mp3 (shared lines, per guide voice),
   // then public/audio/<lang>/<lineId>.mp3.
   const sources = [
-    ...(voiceGuide ? [audioPath(lang, `${voiceGuide}/${lineId}.mp3`)] : []),
+    ...(voiceGuide && /^(scene|common|theme)_/.test(lineId)
+      ? [audioPath(lang, `${voiceGuide}/${lineId}.mp3`)]
+      : []),
     audioPath(lang, `${lineId}.mp3`),
   ].filter((src) => !missingAudioCache.has(src));
 

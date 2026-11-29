@@ -78,8 +78,9 @@ export const scenes = {} as Record<SceneThemeId, Scene[]>;
 
 for (const [theme, { prefix, scenes: raw }] of Object.entries(RAW) as [SceneThemeId, (typeof RAW)[SceneThemeId]][]) {
   scenes[theme] = raw.map(([yue, pu, spots, find, fact], i) => {
-    const findLine = `${prefix}_find_${i + 1}`;
-    const factLine = `${prefix}_fact_${i + 1}`;
+    // own ids: ny_find_* already belongs to the 新年搵一搵 choice game
+    const findLine = `${prefix}_sfind_${i + 1}`;
+    const factLine = `${prefix}_sfact_${i + 1}`;
     lines.push({ id: findLine, yue: find[0], pu: find[1] }, { id: factLine, yue: fact[0], pu: fact[1] });
     return { img: img(theme, i + 1), label: { yue, pu }, findLine, factLine, spots };
   });
